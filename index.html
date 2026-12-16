@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空洞电台 HOLLOW FM — 在混沌信号里，找到清晰的那一条</title>
+<meta name="description" content="空洞电台 HOLLOW FM：一个关于前端工程、图形实验与街头游戏文化的博客。硬边贴纸风格，内容不打折。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="空洞电台 HOLLOW FM — 在混沌信号里，找到清晰的那一条">
+<meta property="og:description" content="空洞电台 HOLLOW FM：一个关于前端工程、图形实验与街头游戏文化的博客。硬边贴纸风格，内容不打折。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="空洞电台 HOLLOW FM — 在混沌信号里，找到清晰的那一条">
+<meta name="twitter:description" content="空洞电台 HOLLOW FM：一个关于前端工程、图形实验与街头游戏文化的博客。硬边贴纸风格，内容不打折。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"空洞电台 HOLLOW FM","alternateName":"HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/","description":"空洞电台 HOLLOW FM：一个关于前端工程、图形实验与街头游戏文化的博客。硬边贴纸风格，内容不打折。","inLanguage":"zh-CN"}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+<!-- BOOT -->
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot__inner">
+    <div class="boot__mark">H</div>
+    <div class="boot__bar"><div class="boot__fill"></div></div>
+    <div class="boot__txt mono"><span>接收信号中</span><span><b class="boot__pct">000</b>%</span></div>
+  </div>
+</div>
+
+
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/" aria-current="page">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/2026/09/sticker-system/">读头条 <i>↗</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 01 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 03 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<div class="ticker" aria-hidden="true">
+  <span class="ticker__tag">SIGNAL</span>
+  <div class="ticker__view"><div class="ticker__track">
+
+    <span class="ticker__item">第 1 篇日志已归档</span>
+
+    <span class="ticker__item">最新 · 我在空洞里造了一套贴纸系统</span>
+
+    <span class="ticker__item">手写贴纸主题 · Hexo 驱动</span>
+
+    <span class="ticker__item">拒绝弹窗 · 无追踪脚本</span>
+
+    <span class="ticker__item">RSS 已开启</span>
+
+    <span class="ticker__item">第 1 篇日志已归档</span>
+
+    <span class="ticker__item">最新 · 我在空洞里造了一套贴纸系统</span>
+
+    <span class="ticker__item">手写贴纸主题 · Hexo 驱动</span>
+
+    <span class="ticker__item">拒绝弹窗 · 无追踪脚本</span>
+
+    <span class="ticker__item">RSS 已开启</span>
+
+  </div></div>
+</div>
+
+
+<main id="main" class="main">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="wrap hero__in">
+      <div class="hero__left">
+        <div class="hero__eyebrows">
+          <span class="eyebrow">个人博客 / PERSONAL BLOG</span>
+          <span class="eyebrow eyebrow--ghost">自 2023 年持续广播</span>
+        </div>
+        <h1 class="hero__title">
+          <span class="l hollow">HOLLOW</span>
+          <span class="l l2"><span class="filled">FM</span><span class="slash">.</span></span>
+        </h1>
+        <p class="hero__lede">
+          在混沌信号里，找到清晰的那一条。<br>
+          这里是<b>空洞电台</b>——记录前端工程的取舍、图形实验的手感，以及那些从街机厅和深夜关卡里偷来的排版节奏。<b>不追热点，只留能站得住的东西。</b>
+        </p>
+        <div class="hero__acts">
+
+          <a class="btn" href="/hollow-fm/2026/09/sticker-system/">开始收听 <i>▶</i></a>
+
+          <a class="btn btn--ghost" href="/hollow-fm/archives/">翻旧档案</a>
+          <a class="lnk" href="/hollow-fm/about/">这个台是谁开的 →</a>
+        </div>
+        <div class="hero__stats" data-reveal="left">
+          <div class="hero__stat"><b>1</b><span>篇日志</span></div>
+          <div class="hero__stat"><b>3</b><span>个标签</span></div>
+          <div class="hero__stat"><b>1220</b><span>天广播</span></div>
+          <div class="hero__stat"><b>0</b><span>个模板</span></div>
+        </div>
+      </div>
+
+      <div class="signal" data-reveal="right">
+        <div class="signal__card">
+          <span class="tape tape--acid tape--t1" aria-hidden="true"></span>
+          <div class="signal__hd">
+            <span class="rec" aria-hidden="true"></span>
+            正在播放 · TOP SIGNAL
+            <s>NO.001</s>
+          </div>
+
+          <a class="signal__art" href="/hollow-fm/2026/09/sticker-system/" aria-label="阅读：我在空洞里造了一套贴纸系统">
+            <span class="art art--1">
+              <span class="art__base"></span><span class="art__shape"></span>
+              <span class="art__dots"></span><span class="art__lines"></span>
+              <span class="art__glyph" aria-hidden="true">DSN</span>
+              <span class="art__scan"></span><span class="art__vig"></span>
+              <span class="art__badge">FEATURED</span>
+            </span>
+          </a>
+          <div class="signal__body">
+            <div class="row small mono" style="gap:9px;color:#5A5A68;margin-bottom:9px">
+              <span>设计</span><span style="color:#B0AC9A">·</span><span>2026.09.02</span><span style="color:#B0AC9A">·</span><span>14 min</span>
+            </div>
+            <h3><a href="/hollow-fm/2026/09/sticker-system/">我在空洞里造了一套贴纸系统</a></h3>
+            <p>硬边框、实心偏移阴影、胶带与网点——把一个动作游戏官网的视觉语法，拆成 12 个可复用的 CSS 原语。</p>
+            <div class="signal__ft">
+
+              <span class="chip chip--on-paper">设计</span>
+
+              <span class="chip chip--on-paper">CSS</span>
+
+              <a class="go" href="/hollow-fm/2026/09/sticker-system/">阅读全文 →</a>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="meters">
+          <div class="meter"><span>文字密度</span><div class="meter__track"><div class="meter__fill" data-fill="82%"></div></div><b>82%</b></div>
+          <div class="meter meter--b"><span>代码占比</span><div class="meter__track"><div class="meter__fill" data-fill="46%"></div></div><b>46%</b></div>
+          <div class="meter meter--c"><span>深夜浓度</span><div class="meter__track"><div class="meter__fill" data-fill="91%"></div></div><b>91%</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LATEST -->
+  <section class="sec sec--line" id="latest">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <div class="sec-head__no"><b>01</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">LATEST BROADCAST</span></div>
+        <h2>最新<span>广播</span></h2>
+        <p>按信号强度排序。挑一个栏目，其余的先静音。</p>
+      </div>
+
+      <div class="wrap-flex" data-filtergroup="cat" data-reveal style="margin-bottom:clamp(20px,2.6vw,30px)">
+        <button class="chip is-active" data-filter="all">全部 <b>1</b></button>
+
+        <button class="chip" data-filter="排版">排版 <b>1</b></button>
+
+        <button class="chip" data-filter="设计">设计 <b>1</b></button>
+
+        <button class="chip" data-filter="CSS">CSS <b>1</b></button>
+
+      </div>
+
+      <div class="grid grid--3" id="cardGrid">
+
+        
+<a class="post-card" data-tags="设计 CSS 排版" href="/hollow-fm/2026/09/sticker-system/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DSN</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.001</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.09.02</span><span class="sep" aria-hidden="true"></span><em>设计</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>我在空洞里造了一套贴纸系统</h3>
+    <p>硬边框、实心偏移阴影、胶带与网点——把一个动作游戏官网的视觉语法，拆成 12 个可复用的 CSS 原语。</p>
+    <span class="post-card__ft"><span class="chip">设计</span><span class="chip">CSS</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+      </div>
+
+      <div class="row" data-reveal style="margin-top:clamp(24px,3vw,36px);flex-wrap:wrap">
+        <a class="btn btn--ghost" href="/hollow-fm/archives/">查看全部 1 篇归档</a>
+        <span class="small mono t-mute" style="margin-left:auto">显示 <span id="filterCount" aria-live="polite">01</span> 篇 / 全站 1 篇</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOT + SIDEBAR -->
+  <section class="sec" id="hot">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <div class="sec-head__no"><b>02</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">LATEST FIVE</span></div>
+        <h2>先听<span>这五篇</span></h2>
+        <p>按发布时间倒序挑出的五篇。没有算法，没有推荐位，只是最新的几篇。</p>
+      </div>
+
+      <div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(18px,2.6vw,32px)" id="hotGrid">
+
+        <div class="panel" data-reveal="left" style="box-shadow:var(--shadow-hard)">
+          <div class="panel__head">
+            <span class="rec" aria-hidden="true"></span>
+            <span class="panel__title">TOP 05 / RECENT</span>
+            <span class="panel__note">更新于 09.02</span>
+          </div>
+          <div>
+
+            <a class="row-card" href="/hollow-fm/2026/09/sticker-system/"><span class="row-card__no">01</span>
+              <span class="row-card__t">我在空洞里造了一套贴纸系统</span><span class="row-card__m">设计 · 09.02</span></a>
+
+          </div>
+        </div>
+
+        <div style="display:grid;gap:clamp(18px,2.6vw,32px);align-content:start">
+
+          <div class="sticker-frame" data-reveal="right">
+            <span class="tape tape--t2" aria-hidden="true" style="background:rgba(14,14,18,.14);border-color:rgba(14,14,18,.2)"></span>
+            <span class="stamp" style="top:-28px;right:10px" aria-hidden="true">NO ADS<br>NO TRACK</span>
+            <div class="sticker-frame__shadow">
+            <div class="sticker sticker--paper notch" style="padding:22px 20px 24px">
+            <div class="mono" style="font-size:10px;letter-spacing:.22em;color:var(--muted-paper);margin-bottom:9px">电台守则 / STATION RULES</div>
+            <h3 style="font:900 22px/1.28 var(--f-body);margin-bottom:12px">四件绝不干的事</h3>
+            <ul style="font-size:13.4px;line-height:1.78;color:#3D3D4A">
+              <li style="display:flex;gap:9px;margin-bottom:8px"><b class="mono" style="color:var(--flare-ink);flex:0 0 auto">01</b>不写没跑通过的代码。</li>
+              <li style="display:flex;gap:9px;margin-bottom:8px"><b class="mono" style="color:var(--flare-ink);flex:0 0 auto">02</b>不放弹窗、追踪脚本和广告。</li>
+              <li style="display:flex;gap:9px;margin-bottom:8px"><b class="mono" style="color:var(--flare-ink);flex:0 0 auto">03</b>不追热点，除非它值得三年后再读。</li>
+              <li style="display:flex;gap:9px"><b class="mono" style="color:var(--flare-ink);flex:0 0 auto">04</b>不用现成主题。这套皮是手写的。</li>
+            </ul>
+            </div>
+            </div>
+          </div>
+
+          <div class="panel" data-reveal="right" style="box-shadow:var(--shadow-hard)">
+            <div class="panel__head">
+              <span class="panel__title">栏目频道 / CHANNELS</span>
+              <span class="panel__note"><a class="lnk" href="/hollow-fm/tags/" style="font-size:10px">全部标签 →</a></span>
+            </div>
+            <div class="panel__body">
+              <div class="wrap-flex">
+
+                <a class="chip" href="/hollow-fm/tags/%E6%8E%92%E7%89%88/">排版 <b>1</b></a>
+
+                <a class="chip" href="/hollow-fm/tags/%E8%AE%BE%E8%AE%A1/">设计 <b>1</b></a>
+
+                <a class="chip" href="/hollow-fm/tags/CSS/">CSS <b>1</b></a>
+
+              </div>
+              <hr style="margin:16px 0;background:var(--ink-3)">
+              <div class="mono tiny t-mute" style="letter-spacing:.16em;line-height:1.9">
+                <div class="row between"><span>本月新增</span><span class="t-acid">+0 篇</span></div>
+                <div class="row between"><span>最长一篇</span><span class="t-paper">14 min / 设计</span></div>
+                <div class="row between"><span>全站字数</span><span class="t-paper">2244 字</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATION MAP -->
+  <section class="sec sec--line" id="map">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <div class="sec-head__no"><b>03</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">STATION MAP</span></div>
+        <h2>站内<span>三个入口</span></h2>
+        <p>不想按时间读，就按这两条索引走；想知道是谁在广播，走第三条。</p>
+      </div>
+
+      <div class="grid grid--3">
+        <a class="sign" href="/hollow-fm/archives/" data-reveal style="--sign-accent:var(--acid)">
+          <span class="sign__no">02</span>
+          <span class="sign__en mono">ARCHIVE</span>
+          <span class="sign__cn">归档</span>
+          <span class="sign__d">按年、按月倒着数。1 篇，一条时间线拉到底。</span>
+          <span class="sign__go">进入 →</span>
+        </a>
+        <a class="sign d1" href="/hollow-fm/tags/" data-reveal style="--sign-accent:var(--holo)">
+          <span class="sign__no">03</span>
+          <span class="sign__en mono">TAGS</span>
+          <span class="sign__cn">标签</span>
+          <span class="sign__d">3 个入口，按主题而非时间聚合。点一下就有列表。</span>
+          <span class="sign__go">进入 →</span>
+        </a>
+        <a class="sign d2" href="/hollow-fm/about/" data-reveal style="--sign-accent:var(--flare)">
+          <span class="sign__no">04</span>
+          <span class="sign__en mono">ABOUT</span>
+          <span class="sign__cn">关于</span>
+          <span class="sign__d">一张身份卡、一份履历，和这个电台为什么要存在。</span>
+          <span class="sign__go">进入 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND -->
+  <section class="sec sec--tight" style="padding-block:clamp(40px,5vw,66px)">
+    <div class="wrap">
+      <div class="band">
+        <span class="halftone" style="color:var(--ink);opacity:.16" aria-hidden="true"></span>
+        <div class="wrap band__in">
+          <div>
+            <span class="mono" style="font-size:10px;letter-spacing:.24em;background:var(--ink);color:var(--acid);padding:5px 9px;display:inline-block;margin-bottom:12px">SUBSCRIBE · RSS</span>
+            <h2>订阅这条频率</h2>
+            <p>每两周一次，只发新文章。没有推送、没有转推、没有「您可能还喜欢」。</p>
+          </div>
+          <div class="cta">
+            <a class="btn btn--ink" href="/hollow-fm/feed.xml">RSS 源 <i>↗</i></a>
+            <a class="btn btn--ghost" style="border-color:var(--ink);color:var(--ink);box-shadow:5px 5px 0 var(--flare)" href="/hollow-fm/about/">先看关于</a>
+          </div>
+        </div>
+        <div class="band__hz hazard" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">HOLLOW FM</span></div>
+  <div class="wrap">
+
+    <div class="foot__cols">
+      <div class="foot__about">
+        <a class="brand" href="/hollow-fm/" style="margin-bottom:14px">
+          <span class="brand__mark" aria-hidden="true">H</span>
+          <span class="brand__txt"><span class="brand__cn">空洞电台</span><span class="brand__en">Hollow&nbsp;FM</span></span>
+        </a>
+        <p>一个用 Hexo 驱动的个人博客。记录前端工程、图形实验与街头游戏文化，自 2023 年 8 月起持续广播。</p>
+        <div class="wrap-flex">
+          <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+          <a class="chip chip--solid chip--plain" target="_blank" href="https://github.com/molunanli" rel="noopener noopener">GitHub</a>
+          <a class="chip chip--solid chip--plain" href="mailto:hi@hollow.fm">Mail</a>
+        </div>
+      </div>
+      <nav aria-label="页脚导航 · 站点">
+        <h3>站点</h3>
+        <ul>
+          <li><a href="/hollow-fm/">首页</a></li>
+          <li><a href="/hollow-fm/archives/">归档</a></li>
+          <li><a href="/hollow-fm/tags/">标签</a></li>
+          <li><a href="/hollow-fm/about/">关于</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="页脚导航 · 栏目">
+        <h3>栏目</h3>
+        <ul>
+
+          <li><a href="/hollow-fm/tags/%E6%8E%92%E7%89%88/">排版</a></li>
+
+          <li><a href="/hollow-fm/tags/%E8%AE%BE%E8%AE%A1/">设计</a></li>
+
+          <li><a href="/hollow-fm/tags/CSS/">CSS</a></li>
+
+        </ul>
+      </nav>
+      <div>
+        <h3>最近更新</h3>
+        <ul>
+
+          <li><a href="/hollow-fm/2026/09/sticker-system/">我在空洞里造了一套… <i class="mono t-acid" style="font-size:10px">09.02</i></a></li>
+
+          <li><a href="/hollow-fm/archives/">更早的全部 →</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s>信号稳定 · SIGNAL 100%</s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>
