@@ -309,17 +309,17 @@ opts.drop_tables += [<span class="string">&quot;DSIG&quot;</span>]</code></pre><
 <tr>
 <td>noto-sans-sc-var.woff2</td>
 <td>256,964 B</td>
-<td>≈ 327.6 KB</td>
+<td>327,720 B（320.0 KB）</td>
 </tr>
 <tr>
 <td>其余四个 woff2 合计</td>
 <td>56,508 B</td>
-<td>≈ 55.5 KB</td>
+<td>56,804 B（55.5 KB）</td>
 </tr>
 <tr>
 <td>五个文件合计</td>
 <td>313,472 B &#x3D; 306.1 KB</td>
-<td>≈ 375.4 KB（约 384,400 B）</td>
+<td>384,524 B &#x3D; 375.5 KB</td>
 </tr>
 </tbody></table></div>
 <p>多出来的约 69 KB 来自新增的 264 个字符（CJK +258，拉丁与标点 +6），仍然是源字体的 2% 左右。重跑那列写「约」是因为每次跑子集脚本，WOFF2 编码出来的字节数会有几百字节的浮动；首轮那列是迁移当天的实测日志与样张里的原始数字。这也是为什么标题里的 306 KB 只是起点——字符集是活的，字体会跟着文章一起长。</p>
@@ -368,7 +368,7 @@ opts.drop_tables += [<span class="string">&quot;DSIG&quot;</span>]</code></pre><
 ./deploy.sh --fonts <span class="string">&quot;post: 写完第 N 篇&quot;</span></code></pre></div>
 
 <p><code>--fonts</code> 参数会让脚本按下面的顺序走一遍：generate → 跑 <code>tools/subset-fonts.py</code> → 删 <code>db.json</code> → 再 generate 一次 → 核验 → 推送。第二次 generate 是必须的：第一次 generate 产出的页面里，新文章的字还没进 woff2；子集更新后要重新生成，新文章的汉字才会在字体里找得到字形。</p>
-<p>推出这 7 篇时已经触发过一次 <code>--fonts</code>：字符集从 884 涨到 1148，五个 woff2 从 306.1 KB 涨到约 375.4 KB。以后每写完一篇新文章，同样要跑一次。如果忘了这一步，症状很具体：某篇文章里突然出现一两个方框豆腐块。</p>
+<p>推出这 7 篇时已经触发过一次 <code>--fonts</code>：字符集从 884 涨到 1148，五个 woff2 从 306.1 KB 涨到 375.5 KB。以后每写完一篇新文章，同样要跑一次。如果忘了这一步，症状很具体：某篇文章里突然出现一两个方框豆腐块。</p>
 <p>最后给一句选型建议：如果你的站点是中文的，<strong>子集化不是可选项</strong>。全量中文字体的体积会让首屏加载多出几秒，而子集化之后 251 KB 的可变字体能从 400 到 900 覆盖全部粗细——这个交换在个人博客上几乎是免费的，代价只是记住在每个文章写完后的那一条命令。</p>
 
         <hr class="sep" aria-hidden="true">
