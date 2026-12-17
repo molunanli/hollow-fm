@@ -296,6 +296,7 @@ INFO  Hexo is running at http://localhost:4000/hollow-fm/ . Press Ctrl+C to stop
 </tr>
 </tbody></table></div>
 <p>移动端有两个数字看起来不太「整」：首页和关于页是 394&#x2F;394，其余路由是 390&#x2F;390。左右两边相等，说明没有横向滚动——<code>innerWidth</code> 不是 390 只是无头浏览器的取整差异，不是布局跑出去 4px。</p>
+<p>写完这 6 篇之后，同一套复核扩到 24 个路由（多 6 篇文章、1 个新栏目、2 个新标签页），结果仍然全绿。中间抓到一个真问题：第 5 篇的提示框里把 <code>&lt;b&gt;</code> 标签写成了一整句「顺序：停 server → 删 db.json → generate」，而 <code>.note</code> 在样式里是 <code>display:flex</code> 的行布局——这个不换行的长标签把提示框撑到了 408px，390 宽度下整页横向溢出 18px（<code>scrollWidth</code> 408 对 <code>innerWidth</code> 390）。把标签改回两个字的「注意」、那句话挪进 <code>&lt;p&gt;</code> 之后，溢出消失，回到 390&#x2F;390。</p>
 <div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-links-assets-preview/home-390.webp" alt="FIG.5 · 本地首页移动端（390 宽全页）：卡片流、标签筛选、守则卡片、站点地图依次纵排，没有横向溢出"></div><figcaption><b>FIG.5</b>本地首页移动端（390 宽全页）：卡片流、标签筛选、守则卡片、站点地图依次纵排，没有横向溢出</figcaption></div>
 <p>到这一步，R0–R4 的验收闭环齐了：基线逐字节比对（R1–R3 全 0，<code>.nojekyll</code> 是唯一新增）、链接两道门、二次生成 0 差异、server 路由正确、CDP 15 页全绿。工程结构已经和官方文档对齐，视觉没有动过。</p>
 <p>下一篇是最后一篇：把这 6 篇文章和重构后的站点一起发上去，记录一次带 <code>--fonts</code> 的发布全流程，以及线上怎么复核。</p>
