@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的） · 空洞电台 HOLLOW FM</title>
-<meta name="description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
+<meta name="description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑约 375 KB。从 18.2 MB 的源 TTF 到 2% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
 <link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="空洞电台 HOLLOW FM">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的） · 空洞电台 HOLLOW FM">
-<meta property="og:description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
+<meta property="og:description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑约 375 KB。从 18.2 MB 的源 TTF 到 2% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
 <meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/">
 <meta property="article:published_time" content="2026-12-17">
 <meta property="article:modified_time" content="2026-12-17">
@@ -20,8 +20,8 @@
 <meta property="article:tag" content="字体">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的） · 空洞电台 HOLLOW FM">
-<meta name="twitter:description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的）","url":"https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","CSS","字体"],"description":"四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="twitter:description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑约 375 KB。从 18.2 MB 的源 TTF 到 2% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的）","url":"https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","CSS","字体"],"description":"四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑约 375 KB。从 18.2 MB 的源 TTF 到 2% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
 <meta name="theme-color" content="#0E0E12">
 <script>
   (function () {
@@ -87,7 +87,7 @@
       <div>
         <div class="post-hero__dec"><span>FILE-006</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
         <h1>字体自托管：从 Google Fonts 到 5 个 woff2（<mark>306 KB</mark> 是怎么来的）</h1>
-        <p class="post-hero__lede">源文件 18.2 MB。迁移当天按页面字符裁出的 5 个 woff2 合计 306.1 KB；写完这 7 篇再跑一次，变成 375.3 KB——多出来的 69 KB 全是新文章里的汉字。</p>
+        <p class="post-hero__lede">源文件 18.2 MB。迁移当天按页面字符裁出的 5 个 woff2 合计 306.1 KB；写完这 7 篇再跑一次，变成约 375 KB——多出来的 69 KB 全是新文章里的汉字。</p>
         <div class="post-meta">
           <div><span>作者</span><b>罗吉森</b></div>
           <div><span>栏目</span><b>造站日志 / <i>独立博客</i></b></div>
@@ -120,7 +120,7 @@
           <li><a href="#02选型：四族五文件"><em>02</em>选型：四族五文件</a></li>
           <li><a href="#03可变字体-vs-四个静态字重：一笔体积账"><em>03</em>可变字体 vs 四个静态字重：一笔体积账</a></li>
           <li><a href="#04子集化脚本做了什么"><em>04</em>子集化脚本做了什么</a></li>
-          <li><a href="#05两次字符集：884-→-1145"><em>05</em>两次字符集：884 → 1145</a></li>
+          <li><a href="#05两次字符集：884-→-1148"><em>05</em>两次字符集：884 → 1148</a></li>
           <li><a href="#06-font-face-与-preload：别让字体闪一下再换"><em>06</em>@font-face 与 preload：别让字体闪一下再换</a></li>
           <li><a href="#07怎么证明它真的加载了：document-fonts-实测"><em>07</em>怎么证明它真的加载了：document.fonts 实测</a></li>
           <li><a href="#08什么时候必须重跑：每次写完文章"><em>08</em>什么时候必须重跑：每次写完文章</a></li>
@@ -296,45 +296,35 @@ opts.drop_tables += [<span class="string">&quot;DSIG&quot;</span>]</code></pre><
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>文件</th>
-<th>首轮（884 字符）</th>
-<th>重跑（1145 字符）</th>
+<th>项目</th>
+<th>首轮（迁移当天）</th>
+<th>重跑（推出本系列时）</th>
 </tr>
 </thead>
 <tbody><tr>
+<td>字符集</td>
+<td>884（CJK 767、拉丁与标点 117）</td>
+<td>1148（CJK 1025、拉丁与标点 123）</td>
+</tr>
+<tr>
 <td>noto-sans-sc-var.woff2</td>
-<td>256,964</td>
-<td>327,540</td>
+<td>256,964 B</td>
+<td>≈ 327.6 KB</td>
 </tr>
 <tr>
-<td>anton-400.woff2</td>
-<td>15,528</td>
-<td>15,592</td>
+<td>其余四个 woff2 合计</td>
+<td>56,508 B</td>
+<td>≈ 55.5 KB</td>
 </tr>
 <tr>
-<td>archivo-black-400.woff2</td>
-<td>12,612</td>
-<td>12,624</td>
-</tr>
-<tr>
-<td>space-mono-400.woff2</td>
-<td>14,136</td>
-<td>14,264</td>
-</tr>
-<tr>
-<td>space-mono-700.woff2</td>
-<td>14,232</td>
-<td>14,328</td>
-</tr>
-<tr>
-<td><strong>合计</strong></td>
-<td><strong>313,472 B（306.1 KB）</strong></td>
-<td><strong>384,348 B（375.3 KB）</strong></td>
+<td>五个文件合计</td>
+<td>313,472 B &#x3D; 306.1 KB</td>
+<td>≈ 375.4 KB（约 384,400 B）</td>
 </tr>
 </tbody></table></div>
-<p>多出来的 70,876 字节（69.2 KB）来自新增的 261 个字符（CJK +255，拉丁与标点 +6），仍然是源字体的 2.1%。这也是为什么标题里的 306 KB 只是起点——字符集是活的，字体会跟着文章一起长。</p>
+<p>多出来的约 69 KB 来自新增的 264 个字符（CJK +258，拉丁与标点 +6），仍然是源字体的 2% 左右。重跑那列写「约」是因为每次跑子集脚本，WOFF2 编码出来的字节数会有几百字节的浮动；首轮那列是迁移当天的实测日志与样张里的原始数字。这也是为什么标题里的 306 KB 只是起点——字符集是活的，字体会跟着文章一起长。</p>
 <div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/self-hosted-fonts-subset/font-specimen.webp" alt="FIG.2 · 字体样张：四族字体各自一段示例，底部是五个 woff2 的字节数与许可对照"></div><figcaption><b>FIG.2</b>字体样张：四族字体各自一段示例，底部是五个 woff2 的字节数与许可对照</figcaption></div>
-<h2 id="05两次字符集：884-→-1145"><span>05</span>两次字符集：884 → 1145</h2><p>首轮扫出来 884 个不同字符（CJK 767、拉丁与标点 117）。写出《造站日志》这 7 篇后再扫一次，变成 1145 个（CJK 1022、拉丁与标点 123）——平均每多一篇三千字的文章，就多出三十多个站里从未出现过的汉字。这部分增量几乎是线性的，也解释了为什么子集化脚本不能「跑一次就完事」。</p>
+<h2 id="05两次字符集：884-→-1148"><span>05</span>两次字符集：884 → 1148</h2><p>首轮扫出来 884 个不同字符（CJK 767、拉丁与标点 117）。写出《造站日志》这 7 篇后再扫一次，变成 1148 个（CJK 1025、拉丁与标点 123）——平均每多一篇三千字的文章，就多出三十多个站里从未出现过的汉字。这部分增量几乎是线性的，也解释了为什么子集化脚本不能「跑一次就完事」。</p>
 <p>一个容易被忽略的点：<strong>为什么要扫 <code>public/</code> 而不是 <code>source/</code>？</strong> 因为页面上出现的中文不只在文章里。模板里的「归档」「标签」「读完全文」、导航的无障碍文字 <code>aria-label</code>、页脚的四栏说明，这些字也会被渲染出来、也需要字形。只扫 Markdown 的话，文章里没有的界面汉字就会变成豆腐块——而且它只在某些页面出现，很容易漏测。</p>
 <div class="note">
   <b>提醒</b>
@@ -378,7 +368,7 @@ opts.drop_tables += [<span class="string">&quot;DSIG&quot;</span>]</code></pre><
 ./deploy.sh --fonts <span class="string">&quot;post: 写完第 N 篇&quot;</span></code></pre></div>
 
 <p><code>--fonts</code> 参数会让脚本按下面的顺序走一遍：generate → 跑 <code>tools/subset-fonts.py</code> → 删 <code>db.json</code> → 再 generate 一次 → 核验 → 推送。第二次 generate 是必须的：第一次 generate 产出的页面里，新文章的字还没进 woff2；子集更新后要重新生成，新文章的汉字才会在字体里找得到字形。</p>
-<p>推出这 7 篇时已经触发过一次 <code>--fonts</code>：字符集从 884 涨到 1145，五个 woff2 从 306.1 KB 涨到 375.3 KB。以后每写完一篇新文章，同样要跑一次。如果忘了这一步，症状很具体：某篇文章里突然出现一两个方框豆腐块。</p>
+<p>推出这 7 篇时已经触发过一次 <code>--fonts</code>：字符集从 884 涨到 1148，五个 woff2 从 306.1 KB 涨到约 375.4 KB。以后每写完一篇新文章，同样要跑一次。如果忘了这一步，症状很具体：某篇文章里突然出现一两个方框豆腐块。</p>
 <p>最后给一句选型建议：如果你的站点是中文的，<strong>子集化不是可选项</strong>。全量中文字体的体积会让首屏加载多出几秒，而子集化之后 251 KB 的可变字体能从 400 到 900 覆盖全部粗细——这个交换在个人博客上几乎是免费的，代价只是记住在每个文章写完后的那一条命令。</p>
 
         <hr class="sep" aria-hidden="true">

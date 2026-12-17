@@ -245,6 +245,7 @@
 <h2 id="07坑-6：少一个-category-ejs-就少一个路由"><span>07</span>坑 6：少一个 category.ejs 就少一个路由</h2><p><strong>症状。</strong> 把真文章从桌面站搬进 Hexo 之后，文章带了 <code>categories: [设计]</code>，于是 <code>hexo-generator-category</code> 按规则生成了一个路由 <code>/categories/设计/</code>——但主题里只有 <code>tag.ejs</code>，没有 <code>category.ejs</code>。generate 在这一步报错，整个构建中断。</p>
 <p><strong>原因。</strong> 带了标签和栏目，Hexo 就会生成对应的列表页；标签页有 <code>layout/tag.ejs</code> 兜着，栏目页没有模板就渲染不出来。源站当然没有「栏目页」，它从来不需要。</p>
 <p><strong>修法。</strong> 补一个 <code>layout/category.ejs</code>，结构和 <code>tag.ejs</code> 几乎一样：同样的页面头、同一套 <code>post-card</code> 循环、同样一个「回到全部标签」的按钮。多出来的两个模板（<code>tag.ejs</code>、<code>category.ejs</code>）让主题的页面模板总数变成 8 个。</p>
+<p>补上模板之后还有个小尾巴：<code>head.ejs</code> 里没有栏目页的分支，<code>/categories/造站日志/</code> 的 <code>&lt;title&gt;</code> 落回了首页标题。直到线上复核时逐页比对 title 才发现，给 <code>head.ejs</code> 补上 <code>is_category()</code> 分支（<code>栏目：造站日志 · 空洞电台 HOLLOW FM</code>）才算真正补完。</p>
 <h2 id="08坑-7：推送成功后的-404，和-404-页自己的报错"><span>08</span>坑 7：推送成功后的 404，和 404 页自己的报错</h2><p><strong>第一个 404：正常的。</strong> <code>deploy.sh</code> 首次运行，推送成功后连续轮询三次都是 404，第四次两个地址同时 200。GitHub Pages 在推完之后才开始后台构建，几十秒内 404 是常态。处理办法是<strong>有限次轮询</strong>（10 次 × 15 秒），并且把「推送已成功、线上未就绪」和「推送失败」在提示语里分开。</p>
 <p><strong>第二个 404：报错里的预期项。</strong> 线上验收时，<code>/no-such-page/</code> 这个路由的控制台有一条 <code>Failed to load resource: 404</code>。第一眼看像是页面有坏资源，其实是文档自己返回了 404 状态——任何故意触发的 404 路由都会有这条记录。判断方法：看它是不是等于文档本身的状态码，而不是页面里某个资源的请求。</p>
 <div class="note note--warn">
@@ -292,7 +293,7 @@
 <tr>
 <td>字体</td>
 <td>5 个 woff2，约 317 KB</td>
-<td>5 个 woff2，375.3 KB（384,348 B，推出本系列后重跑：1145 字符）</td>
+<td>5 个 woff2，约 375.4 KB（推出本系列后重跑：1148 字符）</td>
 </tr>
 <tr>
 <td>图片</td>
