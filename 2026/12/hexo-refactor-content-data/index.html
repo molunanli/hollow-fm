@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容与数据迁移：把写死在模板里的字搬进 _data · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="首页守则四条、关于页的技能读数、写作守则、三年航线、工具台与在读写，从 EJS 模板搬进 source/_data/station.yml 与 about.yml。模板只留循环，产物逐字节不变；顺带踩了 EJS 的两处空白与转义坑，也验证了数据文件缺失时的真实后果。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-content-data/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="内容与数据迁移：把写死在模板里的字搬进 _data · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="首页守则四条、关于页的技能读数、写作守则、三年航线、工具台与在读写，从 EJS 模板搬进 source/_data/station.yml 与 about.yml。模板只留循环，产物逐字节不变；顺带踩了 EJS 的两处空白与转义坑，也验证了数据文件缺失时的真实后果。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-content-data/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="重构实录">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="EJS">
+<meta property="article:tag" content="数据文件">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="内容与数据迁移：把写死在模板里的字搬进 _data · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="首页守则四条、关于页的技能读数、写作守则、三年航线、工具台与在读写，从 EJS 模板搬进 source/_data/station.yml 与 about.yml。模板只留循环，产物逐字节不变；顺带踩了 EJS 的两处空白与转义坑，也验证了数据文件缺失时的真实后果。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"内容与数据迁移：把写死在模板里的字搬进 _data","url":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-content-data/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-content-data/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"重构实录","keywords":["Hexo","EJS","数据文件"],"description":"首页守则四条、关于页的技能读数、写作守则、三年航线、工具台与在读写，从 EJS 模板搬进 source/_data/station.yml 与 about.yml。模板只留循环，产物逐字节不变；顺带踩了 EJS 的两处空白与转义坑，也验证了数据文件缺失时的真实后果。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 13 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 12 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.011</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-011</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>内容与数据迁移：把写死在模板里的字<mark>搬进 _data</mark></h1>
+        <p class="post-hero__lede">关于页模板原来有 268 行、15.8 KB，其中一半是数据。搬完之后 218 行、11.8 KB，页面一个字节都没变——搬出去的字，全都进了 source/_data/ 里的两份 YAML。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>重构实录 / <i>Hexo</i></b></div>
+          <div><span>读完需要</span><b>14 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--5"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DAT</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01目标：模板里不该躺着内容"><em>01</em>目标：模板里不该躺着内容</a></li>
+          <li><a href="#02数据文件怎么用"><em>02</em>数据文件怎么用</a></li>
+          <li><a href="#03station-yml：首页守则四条"><em>03</em>station.yml：首页守则四条</a></li>
+          <li><a href="#04about-yml：五组数据与两个设计决定"><em>04</em>about.yml：五组数据与两个设计决定</a></li>
+          <li><a href="#05模板改动：只留循环，和-ejs-的三处坑"><em>05</em>模板改动：只留循环，和 EJS 的三处坑</a></li>
+          <li><a href="#06数据文件缺失时的真实后果"><em>06</em>数据文件缺失时的真实后果</a></li>
+          <li><a href="#07验收：页面一个字节没变"><em>07</em>验收：页面一个字节没变</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01目标：模板里不该躺着内容"><span>01</span>目标：模板里不该躺着内容</h2><p>打开重构前的 <code>themes/hollow/layout/about.ejs</code>，前二十行是一个大数组：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">const</span> skills = [
+  &#123; <span class="attr">name</span>: <span class="string">&#x27;CSS / 排版&#x27;</span>, <span class="attr">score</span>: <span class="number">92</span> &#125;,
+  &#123; <span class="attr">name</span>: <span class="string">&#x27;TypeScript&#x27;</span>, <span class="attr">score</span>: <span class="number">88</span> &#125;,
+  <span class="comment">// …还有六条</span>
+];</code></pre></div>
+
+<p>再往下是四段写作守则的卡片、七条三年航线的节点、五行工具台、三条「在读写」，全都是 HTML 写死的。首页 <code>index.ejs</code> 里也有同样的问题：「电台守则」的四条 <code>&lt;li&gt;</code>，编号、文字、间距全部手写。</p>
+<p>这带来三个具体的麻烦：</p>
+<ul>
+<li><strong>改文案要开模板。</strong> 想换一条守则，得在两百多行 EJS 里找到对应 <code>&lt;li&gt;</code>，改完还要担心碰坏标签。</li>
+<li><strong>模板和数据长在一起。</strong> 模板 268 行里真正描述版式的不到一半，想调整布局先得越过数据。</li>
+<li><strong>内容没法复用。</strong> 首页守则和关于页的写作守则是两处独立的文字，改一处忘另一处，两页就对不上。</li>
+</ul>
+<p>官方文档里的「数据文件」正好解决这件事：在 <code>source/_data/</code> 下放 YAML，模板里用 <code>site.data.&lt;文件名&gt;</code> 读。R2 的目标就是<strong>把内容搬出去，模板只留循环，产物一个字节不变。</strong></p>
+<h2 id="02数据文件怎么用"><span>02</span>数据文件怎么用</h2><p>规则短得一句话能说完：<code>source/_data/</code> 下的 <code>&lt;name&gt;.yml</code>（或 <code>.json</code>），会被加载成模板里的 <code>site.data.&lt;name&gt;</code>。</p>
+<div class="figure"><div class="figure__box"><img src="/hollow-fm/images/hexo-refactor-content-data/fig-1.svg" alt="FIG.1 · 数据流：source/_data 的 station.yml 与 about.yml 被加载为 site.data，index.ejs 与 about.ejs 只留循环，渲染出的 HTML 与基线逐字节一致"></div><figcaption><b>FIG.1</b>数据流：source/_data 的 station.yml 与 about.yml 被加载为 site.data，index.ejs 与 about.ejs 只留循环，渲染出的 HTML 与基线逐字节一致</figcaption></div>
+<div class="code"><div class="code__hd"><b>PLAINTEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>source/_data/station.yml  →  site.data.station
+source/_data/about.yml    →  site.data.about</code></pre></div>
+
+<p>几点容易混的地方先说清楚：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>答案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>和 <code>_config.hollow.yml</code> 有什么区别？</td>
+<td>主题配置是「站的设置」——台名、邮箱、开播日期，换主题才动；数据文件是「站的内容」——守则、履历、技能读数，写文章时就会动</td>
+</tr>
+<tr>
+<td>为什么不把它们放进主题配置？</td>
+<td>因为它们是内容。放在 <code>source/_data/</code> 下，主题换掉了数据还在</td>
+</tr>
+<tr>
+<td>什么<strong>不</strong>该进 <code>_data</code>？</td>
+<td>和版式绑定的长文案：关于页「为什么开这个台」那两段带 <code>&lt;b&gt;</code> 的段落、首页 hero 的大标题。「改字号就要动模板」的东西留模板</td>
+</tr>
+<tr>
+<td>数据文件为空会怎样？</td>
+<td>见第 06 节——真实后果比想象的更安静</td>
+</tr>
+</tbody></table></div>
+<h2 id="03station-yml：首页守则四条"><span>03</span>station.yml：首页守则四条</h2><div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-content-data/data-yml.webp" alt="FIG.2 · 两份数据文件：左边是 station.yml 全文（首页守则四条），右边是 about.yml 的节选（技能读数八条、写作守则四条、三年航线七条、工具台五行、在读写三条）"></div><figcaption><b>FIG.2</b>两份数据文件：左边是 station.yml 全文（首页守则四条），右边是 about.yml 的节选（技能读数八条、写作守则四条、三年航线七条、工具台五行、在读写三条）</figcaption></div>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="comment"># 首页「电台守则 / STATION RULES」卡片（index.ejs 读取）</span>
+<span class="attr">rules:</span>
+  <span class="bullet">-</span> <span class="attr">no:</span> <span class="string">&#x27;01&#x27;</span>
+    <span class="attr">text:</span> <span class="string">不写没跑通过的代码。</span>
+  <span class="bullet">-</span> <span class="attr">no:</span> <span class="string">&#x27;02&#x27;</span>
+    <span class="attr">text:</span> <span class="string">不放弹窗、追踪脚本和广告。</span>
+  <span class="bullet">-</span> <span class="attr">no:</span> <span class="string">&#x27;03&#x27;</span>
+    <span class="attr">text:</span> <span class="string">不追热点，除非它值得三年后再读。</span>
+  <span class="bullet">-</span> <span class="attr">no:</span> <span class="string">&#x27;04&#x27;</span>
+    <span class="attr">text:</span> <span class="string">不用现成主题。这套皮是手写的。</span></code></pre></div>
+
+<p>编号 <code>no</code> 用了单引号。这不是洁癖：YAML 里写 <code>no: 01</code>，<code>01</code> 会被解析成数字 <code>1</code>，页面上的「01」就变成「1」；写 <code>no: &#39;01&#39;</code> 才是字符串，前导零保得住。<code>02</code>、<code>03</code>、<code>04</code> 同理——<code>04</code> 在 YAML 1.1 里还会被当成八进制。</p>
+<p>首页模板里原来四个 <code>&lt;li&gt;</code>，改成一个循环：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;% site.data.station.rules.forEach(function (r, i, arr) &#123; -%&gt;
+              &lt;li style=&quot;display:flex;gap:9px&lt;%= i &lt; arr.length - 1 ? &#x27;;margin-bottom:8px&#x27; : &#x27;&#x27; %&gt;&quot;&gt;&lt;b class=&quot;mono&quot; style=&quot;color:var(--flare-ink);flex:0 0 auto&quot;&gt;&lt;%= r.no %&gt;&lt;/b&gt;&lt;%= r.text %&gt;&lt;/li&gt;
+&lt;% &#125;); -%&gt;</code></pre></div>
+
+<p>原来第 1–3 条带 <code>margin-bottom:8px</code>、最后一条不带。现在由 <code>i &lt; arr.length - 1</code> 判断：<strong>间距是版式规则，条目数是数据</strong>——以后加到五条，最后一条的间距自动跟着走，不用再手改模板。</p>
+<h2 id="04about-yml：五组数据与两个设计决定"><span>04</span>about.yml：五组数据与两个设计决定</h2><p>关于页的数据拆成五节加一个附注：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>节</th>
+<th>条数</th>
+<th>字段</th>
+<th>渲染成</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>skills</code></td>
+<td>8</td>
+<td><code>name</code> &#x2F; <code>score</code></td>
+<td>技能读数条：名称、分值、进度条</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>4</td>
+<td><code>no</code> &#x2F; <code>title</code> &#x2F; <code>text</code></td>
+<td>写作守则四张卡片</td>
+</tr>
+<tr>
+<td><code>timeline</code></td>
+<td>7</td>
+<td><code>date</code> &#x2F; <code>title</code> &#x2F; <code>text</code>（末条多一个 <code>now: true</code>）</td>
+<td>三年航线</td>
+</tr>
+<tr>
+<td><code>bench</code></td>
+<td>5</td>
+<td><code>label</code> &#x2F; <code>value</code></td>
+<td>工具台</td>
+</tr>
+<tr>
+<td><code>lately</code></td>
+<td>3</td>
+<td><code>tag</code> &#x2F; <code>tone</code> &#x2F; <code>title</code> &#x2F; <code>text</code></td>
+<td>最近 &#x2F; LATELY</td>
+</tr>
+<tr>
+<td><code>lately_note</code></td>
+<td>1</td>
+<td>字符串</td>
+<td>「12.17 更新」</td>
+</tr>
+</tbody></table></div>
+<p>有两个决定在当时看起来多余，现在看是对的：</p>
+<p><strong>其一，时间线用 <code>now: true</code> 标记当前节点，而不是在模板里写「最后一条特殊处理」。</strong> 原来模板里第 7 条手工加了 <code>tl--now</code> 类。改成数据后如果靠「<code>i === length - 1</code>」来判断，哪天真在航线里加一条新的，模板就错了。「最后一条是现在」是<strong>数据的语义</strong>，就该写在数据里：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;% about.timeline.forEach(function (t) &#123; -%&gt;
+          &lt;div class=&quot;tl&lt;%= t.now ? &#x27; tl--now&#x27; : &#x27;&#x27; %&gt;&quot;&gt;
+            &lt;div class=&quot;tl__d&quot;&gt;&lt;%= t.date %&gt;&lt;/div&gt;
+            &lt;h3&gt;&lt;%= t.title %&gt;&lt;/h3&gt;
+            &lt;p&gt;&lt;%= t.text %&gt;&lt;/p&gt;
+          &lt;/div&gt;
+&lt;% &#125;); -%&gt;</code></pre></div>
+
+<p><strong>其二，<code>lately</code> 的 <code>tone</code> 只填主题里存在的三个色名。</strong> 三条在读写分别是 <code>flare</code> &#x2F; <code>holo</code> &#x2F; <code>acid</code>，模板把它拼进内联样式 <code>color:var(--&lt;%= l.tone %&gt;)</code>。这三个名字对应 <code>style.css</code> 里的三个 CSS 变量。填一个不存在的名字不会报错，只会让那行字继承颜色——所以我们在 YAML 顶部留了注释说明可选值。数据文件里的枚举值，没有编译期检查，只能靠注释和约定。</p>
+<h2 id="05模板改动：只留循环，和-ejs-的三处坑"><span>05</span>模板改动：只留循环，和 EJS 的三处坑</h2><p><code>about.ejs</code> 顶部的 <code>const skills = [...]</code> 删掉，换成一行读取；五处写死的结构改成五段 <code>forEach</code>。行数从 268 降到 218，字节从 15,830 降到 11,816（少了 4,014 B）。<code>index.ejs</code> 从 13,204 降到 12,776 B（少了 428 B）。</p>
+<p>改的过程中踩了三处 EJS 的坑，都直接体现在 <code>compare-baseline</code> 的 changed 上。第一次改完，比对报了 about 页 changed——<code>21393 → 21400 B</code>，差 7 个字节。diff 摊开看是三个问题叠在一起：</p>
+<p><strong>坑一：<code>&lt;% &#125;); %&gt;</code> 和 <code>&lt;% &#125;); -%&gt;</code> 的换行不一样。</strong> 原来的 skills 循环项之间有一个空行，新模板里我用成了 <code>&lt;% &#125;); -%&gt;</code>，空行就没了。原因在于结尾的写法：</p>
+<ul>
+<li><code>&lt;% &#125;); %&gt;</code> 会把后面的换行原样输出，产生一个空行文本节点；</li>
+<li><code>&lt;% &#125;); -%&gt;</code> 的减号会把后面紧跟的空白（含换行）吃掉。</li>
+</ul>
+<p>新模板里没有一个字是我们想改的，所以空行也得原样保留：skills 那段用 <code>&lt;% &#125;); %&gt;</code>，rules &#x2F; bench &#x2F; timeline &#x2F; lately 用 <code>&lt;% &#125;); -%&gt;</code>。判据不靠眼睛，靠 <code>diff</code> 看字节数。</p>
+<p><strong>坑二：属性里的 <code>&lt;%= %&gt;</code> 会被二次转义。</strong> 我本来把间距写成：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;div style=&quot;&lt;%= i &lt; about.lately.length - 1 ? &#x27;margin-bottom:14px&#x27; : &#x27;&#x27; %&gt;&quot;&gt;</code></pre></div>
+
+<p>渲染出来是 <code>&lt;div style=&amp;#34;margin-bottom:14px&amp;#34;&gt;</code>——EJS 把表达式<strong>返回值里的引号</strong>转成了 HTML 实体，浏览器不认这种属性。正确的写法是让引号留在模板字面里，条件只决定属性出不出现：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;div&lt;% if (i &lt; about.lately.length - 1) &#123; %&gt; style=&quot;margin-bottom:14px&quot;&lt;% &#125; %&gt;&gt;</code></pre></div>
+
+<p><strong>坑三：缩进被替换操作带歪了。</strong> timeline 区块第一行原来缩进 8 个空格，批量替换时被写成 10 个。产物只差两个空格，可基线比的是 sha256，照样能抓到；<code>diff</code> 把那段贴出来，多出来的空格一眼就能看见。改回 8 格，重新生成，<code>compare-baseline</code> 回到 0。</p>
+<h2 id="06数据文件缺失时的真实后果"><span>06</span>数据文件缺失时的真实后果</h2><p>写完以后做了一个实验：把 <code>about.yml</code> 临时改名，删掉 <code>public/</code> 与 <code>db.json</code>，重新 <code>npx hexo generate</code>，看会发生什么。</p>
+<p>结果是：<strong>Hexo 的退出码仍然是 0。</strong></p>
+<div class="code"><div class="code__hd"><b>TEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>INFO  Validating config
+INFO  Start processing
+INFO  Files loaded in 799 ms
+ERROR
+TypeError: E:\project\hexo博客\hollow-fm\themes\hollow\layout\about.ejs:111
+ &gt;&gt; 111| &lt;% about.rules.forEach(function (r, i) &#123; -%&gt;
+…
+INFO  95 files generated in 518 ms</code></pre></div>
+
+<p>日志里有一行 <code>ERROR</code> 和一段 TypeError 的定位，但构建没有中止，最后照常打印 <code>files generated</code>。而 <code>public/about/index.html</code> 的实际大小是 <strong>0 字节</strong>。</p>
+<div class="note note--warn">
+  <b>别只看退出码</b>
+  <p>数据文件是模板的硬依赖。缺了它，构建「成功」、退出码为 0、关于页却是个空文件。所以验收不能只看 <code>hexo generate</code> 有没有报错退场：重构阶段靠 <code>compare-baseline</code> 抓字节差异，日常靠链接检查和 CDP 复核（<code>public/</code> 里出现 0 字节的 HTML 也是要抓的）。实验完把文件改回原名，重新生成即可恢复。</p>
+</div>
+
+<h2 id="07验收：页面一个字节没变"><span>07</span>验收：页面一个字节没变</h2><div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-content-data/about-1440.webp" alt="FIG.3 · 关于页（1440 宽全页）：写作守则四条、技能读数八条、三年航线七条、工具台五行、在读写三条，现在全部来自 about.yml；版式与重构前逐字节一致"></div><figcaption><b>FIG.3</b>关于页（1440 宽全页）：写作守则四条、技能读数八条、三年航线七条、工具台五行、在读写三条，现在全部来自 about.yml；版式与重构前逐字节一致</figcaption></div>
+<p>改完 <code>index.ejs</code> 与 <code>about.ejs</code>，删缓存重新生成，跑基线比对：</p>
+<div class="code"><div class="code__hd"><b>TEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>$ rm -f db.json &amp;&amp; npx hexo generate
+$ node tools/compare-baseline.js --allow-added
+baseline 67 files · now 68 files · added 1 · removed 0 · changed 0
+RESULT: OK（新增文件已放行）</code></pre></div>
+
+<p><code>changed 0</code>。首页与关于页的 DOM、文字、内联样式、空行全部和重构前一模一样——数据换了个住址，渲染结果没动。</p>
+<p>到这里内容层的外置完成了：首页守则四条、关于页五组数据，都在 <code>source/_data/</code> 的两个文件里。下一篇动的是界面文案：导航、页脚、文章页上的「读完需要」「修订记录」这些字，搬进主题的语言包。</p>
+<blockquote>
+<p>本系列共 6 篇，这是第 3 篇。下一篇：《主题与页面调整：语言包、<code>__()</code> 与模板瘦身》。</p>
+</blockquote>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+              <a class="chip" href="/hollow-fm/tags/EJS/">EJS</a>
+
+              <a class="chip" href="/hollow-fm/tags/%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6/">数据文件</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/hexo-refactor-config-migration/"><span>上一篇</span><b>目录与配置回家：_config.hollow.yml、scaffolds 与该删的依赖</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/hexo-refactor-theme-i18n/"><span>下一篇</span><b>主题与页面调整：语言包、__() 与模板瘦身</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · Hexo / EJS</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="Hexo EJS 国际化" href="/hollow-fm/2026/12/hexo-refactor-theme-i18n/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">I18</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.012</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>重构实录</em><span class="sep" aria-hidden="true"></span><span>13 min</span></span>
+    <h3>主题与页面调整：语言包、__() 与模板瘦身</h3>
+    <p>把导航、页脚、文章页和 head 里的 50 条界面文案收进 themes/hollow/languages/zh-…</p>
+    <span class="post-card__ft"><span class="chip">Hexo</span><span class="chip">EJS</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo EJS" href="/hollow-fm/2026/12/ejs-rewrite-five-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--3"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">EJS</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.003</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>13 min</span></span>
+    <h3>用 EJS 重写 5 个页面：从写死的 HTML 到数据驱动的模板</h3>
+    <p>一个 layout、六个 partial、八个页面模板——把 5 个手写页面拆成模板之后，篇数、标签、天数、目录、上…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/hexo-refactor-links-assets-preview/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--6"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">LNK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.013</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>重构实录</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>链接与资源处理 + 本地预览：从 url_for 到 hexo server</h3>
+    <p>图片留在全局资源文件夹而不是 post_asset_folder，旧链接一个都不搬；check-links.js 升…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>

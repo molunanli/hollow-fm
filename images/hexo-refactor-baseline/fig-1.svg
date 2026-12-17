@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="重构路线图：R0 冻结基线、R1 配置与目录、R2 内容与数据、R3 主题与页面、R4 链接资源与本地预览、R5 部署验证六个阶段，底部是每一步都要跑的三件验收工具">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .pn2 { fill: #17171F; stroke: #D7F626; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .bar { fill: #0E0E12; stroke: #2E2E3A; stroke-width: 1; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .no { font-size: 11px; fill: #D7F626; font-weight: 700; }
+    .st { font-size: 13px; font-weight: 700; }
+    .ds { font-size: 10px; fill: #9C9AAE; }
+    .fd { font-size: 10.5px; fill: #EDE9DA; }
+    .cap { font-size: 10px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 01 / REFACTOR ROUTE · hexo.io/zh-cn</text>
+  <text class="t h1" x="22" y="43">把「能跑」重构为「按官方文档长」</text>
+  <text class="t sub" x="22" y="62">六步，每步都能量化验收：输出逐字节一致，或者差异可以解释</text>
+
+  <!-- R0 -->
+  <rect class="pn2" x="20" y="78" width="200" height="92"/>
+  <rect class="hd" x="20" y="78" width="200" height="24"/>
+  <text class="t m no" x="30" y="95">R0 · BASELINE</text>
+  <text class="t st" x="30" y="124">冻结基线</text>
+  <text class="t ds" x="30" y="142">67 个文件 sha256 清单</text>
+  <text class="t ds" x="30" y="157">工程快照 + 比对脚本</text>
+
+  <!-- R1 -->
+  <rect class="pn" x="240" y="78" width="200" height="92"/>
+  <rect class="hd" x="240" y="78" width="200" height="24"/>
+  <text class="t m no" x="250" y="95">R1 · CONFIG</text>
+  <text class="t st" x="250" y="124">配置与目录</text>
+  <text class="t ds" x="250" y="142">_config.hollow.yml</text>
+  <text class="t ds" x="250" y="157">scaffolds + .nojekyll</text>
+
+  <!-- R2 -->
+  <rect class="pn" x="460" y="78" width="200" height="92"/>
+  <rect class="hd" x="460" y="78" width="200" height="24"/>
+  <text class="t m no" x="470" y="95">R2 · DATA</text>
+  <text class="t st" x="470" y="124">内容与数据</text>
+  <text class="t ds" x="470" y="142">写死的文案搬进 _data</text>
+  <text class="t ds" x="470" y="157">site.data 循环渲染</text>
+
+  <!-- R3 -->
+  <rect class="pn" x="20" y="182" width="200" height="92"/>
+  <rect class="hd" x="20" y="182" width="200" height="24"/>
+  <text class="t m no" x="30" y="199">R3 · THEME</text>
+  <text class="t st" x="30" y="228">主题与页面</text>
+  <text class="t ds" x="30" y="246">languages/zh-CN.yml</text>
+  <text class="t ds" x="30" y="261">导航 / 页脚 / 文章页 __()</text>
+
+  <!-- R4 -->
+  <rect class="pn" x="240" y="182" width="200" height="92"/>
+  <rect class="hd" x="240" y="182" width="200" height="24"/>
+  <text class="t m no" x="250" y="199">R4 · LINKS</text>
+  <text class="t st" x="250" y="228">链接与本地预览</text>
+  <text class="t ds" x="250" y="246">check-links 两道门</text>
+  <text class="t ds" x="250" y="261">hexo clean/server · CDP</text>
+
+  <!-- R5 -->
+  <rect class="pn" x="460" y="182" width="200" height="92"/>
+  <rect class="hd" x="460" y="182" width="200" height="24"/>
+  <text class="t m no" x="470" y="199">R5 · DEPLOY</text>
+  <text class="t st" x="470" y="228">部署验证</text>
+  <text class="t ds" x="470" y="246">deploy.sh --fonts</text>
+  <text class="t ds" x="470" y="261">线上路由 + 资源复核</text>
+
+  <!-- floor: verification -->
+  <rect class="bar" x="20" y="290" width="640" height="34"/>
+  <text class="t m cap" x="32" y="304">每个阶段收尾都跑三件：</text>
+  <text class="t m fd" x="32" y="318">compare-baseline.js  ·  check-links.js  ·  hm_check2.js（15 路由 × 1440/390）</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="发布流水线六道门：检查 4000 端口、删 db.json、hexo generate、核验首页与链接、commit 与 push 分开执行、线上轮询到 200；带 --fonts 时在 generate 后插入字体子集重跑">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .pn2 { fill: #17171F; stroke: #D7F626; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .no { font-size: 10px; fill: #D7F626; font-weight: 700; }
+    .st { font-size: 12px; font-weight: 700; }
+    .ds { font-size: 9.5px; fill: #9C9AAE; }
+    .c { font-size: 9.5px; fill: #EDE9DA; }
+    .warn { font-size: 10px; fill: #FF4D19; }
+    .cap { font-size: 10px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 06 / DEPLOY GATES · deploy.sh --fonts</text>
+  <text class="t h1" x="22" y="43">发布是一条门禁链：过一关，才到下一关</text>
+  <text class="t sub" x="22" y="62">任何一关失败就停；commit 与 push 拆成两条，失败可单独重试</text>
+
+  <!-- row 1 -->
+  <rect class="pn" x="20" y="78" width="200" height="86"/>
+  <rect class="hd" x="20" y="78" width="200" height="22"/>
+  <text class="t m no" x="30" y="93">GATE 0 · PORT 4000</text>
+  <text class="t st" x="30" y="117">端口空闲</text>
+  <text class="t c" x="30" y="134">netstat 查 :4000</text>
+  <text class="t ds" x="30" y="149">hexo server 在跑 → 停掉再发</text>
+
+  <rect class="pn" x="240" y="78" width="200" height="86"/>
+  <rect class="hd" x="240" y="78" width="200" height="22"/>
+  <text class="t m no" x="250" y="93">GATE 1 · DB.JSON</text>
+  <text class="t st" x="250" y="117">删缓存</text>
+  <text class="t c" x="250" y="134">rm -f db.json</text>
+  <text class="t ds" x="250" y="149">避免列表页用旧数据</text>
+
+  <rect class="pn" x="460" y="78" width="200" height="86"/>
+  <rect class="hd" x="460" y="78" width="200" height="22"/>
+  <text class="t m no" x="470" y="93">GATE 2 · GENERATE</text>
+  <text class="t st" x="470" y="117">生成</text>
+  <text class="t c" x="470" y="134">npx hexo generate</text>
+  <text class="t ds" x="470" y="149">日志：N files generated</text>
+
+  <!-- row 2 -->
+  <rect class="pn" x="20" y="178" width="200" height="86"/>
+  <rect class="hd" x="20" y="178" width="200" height="22"/>
+  <text class="t m no" x="30" y="193">GATE 3 · VERIFY</text>
+  <text class="t st" x="30" y="217">核验产物</text>
+  <text class="t c" x="30" y="234">首页含最新 slug</text>
+  <text class="t ds" x="30" y="249">check-links：前缀 + 可达</text>
+
+  <rect class="pn" x="240" y="178" width="200" height="86"/>
+  <rect class="hd" x="240" y="178" width="200" height="22"/>
+  <text class="t m no" x="250" y="193">GATE 4 · PUSH</text>
+  <text class="t st" x="250" y="217">提交与推送</text>
+  <text class="t c" x="250" y="234">commit → push 两条</text>
+  <text class="t ds" x="250" y="249">push -f origin gh-pages</text>
+
+  <rect class="pn2" x="460" y="178" width="200" height="86"/>
+  <rect class="hd" x="460" y="178" width="200" height="22"/>
+  <text class="t m no" x="470" y="193">GATE 5 · ONLINE</text>
+  <text class="t st" x="470" y="217">线上轮询</text>
+  <text class="t c" x="470" y="234">首页 200 + 最新文章 200</text>
+  <text class="t ds" x="470" y="249">10 次 × 15 秒；Pages 有延迟</text>
+
+  <!-- fonts strip -->
+  <rect class="hd" x="20" y="274" width="640" height="22"/>
+  <text class="t m no" x="30" y="289">--fonts 时在 GATE 2 与 GATE 3 之间插入：subset-fonts.py → 删 db.json → 再 generate 一次</text>
+
+  <!-- footer note -->
+  <text class="t m warn" x="22" y="314">发布后：npm run deploy 等价于 ./deploy.sh --fonts；线上复核走 hm_online2.js（路由 + 资源 + CDP）</text>
+  <text class="t m cap" x="22" y="330">本页的「反复 404」不是失败：GitHub Pages 构建要 30–60 秒，脚本有限次重试后以 200 判定成功</text>
+</svg>

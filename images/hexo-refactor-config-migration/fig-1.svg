@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="主题配置三层合并：theme_config 优先级最高，其次是站点根的 _config.hollow.yml，最后是主题目录的 _config.yml；三者合并成 hexo.theme.config 供模板读取">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .pn2 { fill: #17171F; stroke: #D7F626; stroke-width: 1.5; }
+    .pn3 { fill: #17171F; stroke: #FF4D19; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .rk { font-size: 10px; fill: #D7F626; font-weight: 700; }
+    .fn { font-size: 11px; fill: #EDE9DA; font-weight: 700; }
+    .ds { font-size: 10px; fill: #9C9AAE; }
+    .kv { font-size: 10px; fill: #EDE9DA; }
+    .cap { font-size: 10px; fill: #9C9AAE; }
+    .arr { stroke: #9C9AAE; stroke-width: 1.5; fill: none; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 02 / THEME CONFIG · _config.[theme].yml</text>
+  <text class="t h1" x="22" y="43">主题配置搬出 themes/，三层按优先级合并</text>
+  <text class="t sub" x="22" y="62">Hexo 5.0+：站点根的 _config.[theme].yml 覆盖主题默认值，theme_config 再覆盖它</text>
+
+  <!-- layer 1 -->
+  <rect class="pn" x="20" y="78" width="300" height="50"/>
+  <rect class="hd" x="20" y="78" width="300" height="22"/>
+  <text class="t m rk" x="30" y="94">PRIORITY 1 · _config.yml → theme_config</text>
+  <text class="t ds" x="30" y="114">临时覆盖用；本站没有写，空着</text>
+
+  <!-- layer 2 -->
+  <rect class="pn2" x="20" y="138" width="300" height="50"/>
+  <rect class="hd" x="20" y="138" width="300" height="22"/>
+  <text class="t m rk" x="30" y="154">PRIORITY 2 · 站点根 _config.hollow.yml</text>
+  <text class="t ds" x="30" y="174">本站的真实配置：contact / brand / about …</text>
+
+  <!-- layer 3 -->
+  <rect class="pn" x="20" y="198" width="300" height="50"/>
+  <rect class="hd" x="20" y="198" width="300" height="22"/>
+  <text class="t m rk" x="30" y="214">PRIORITY 3 · themes/hollow/_config.yml</text>
+  <text class="t ds" x="30" y="234">主题出厂默认值：空字符串兜底，换主题不丢</text>
+
+  <!-- arrows -->
+  <path class="arr" d="M322 103 L370 132"/>
+  <path class="arr" d="M322 163 L370 163"/>
+  <path class="arr" d="M322 223 L370 196"/>
+
+  <!-- merged -->
+  <rect class="pn3" x="372" y="86" width="288" height="140"/>
+  <rect class="hd" x="372" y="86" width="288" height="24"/>
+  <text class="t m rk" x="382" y="103">MERGED → hexo.theme.config</text>
+  <text class="t m kv" x="384" y="132">theme.brand.cn</text>
+  <text class="t m kv" x="560" y="132">空洞电台</text>
+  <text class="t m kv" x="384" y="156">theme.contact.email</text>
+  <text class="t m kv" x="560" y="156">hi@hollow.fm</text>
+  <text class="t m kv" x="384" y="180">theme.about.operator</text>
+  <text class="t m kv" x="560" y="180">罗吉森</text>
+  <text class="t m kv" x="384" y="204">theme.start_date</text>
+  <text class="t m kv" x="560" y="204">2023-08-14</text>
+
+  <!-- bottom -->
+  <rect class="pn" x="20" y="262" width="640" height="48"/>
+  <text class="t m cap" x="32" y="282">验收：_config.hollow.yml 搬完后 generate，compare-baseline.js 显示 0 changed</text>
+  <text class="t m cap" x="32" y="299">主题目录整包替换不影响站点配置；主题默认值必须把键留全，否则漏键会渲染成空</text>
+</svg>

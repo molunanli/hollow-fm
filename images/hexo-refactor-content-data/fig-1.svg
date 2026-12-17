@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="数据文件流向：source/_data 下的 station.yml 与 about.yml 被 index.ejs 和 about.ejs 通过 site.data 读取，渲染结果与重构前逐字节一致">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .pn2 { fill: #17171F; stroke: #D7F626; stroke-width: 1.5; }
+    .pn3 { fill: #17171F; stroke: #FF4D19; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .fn { font-size: 10.5px; fill: #D7F626; font-weight: 700; }
+    .ft { font-size: 10.5px; fill: #EDE9DA; font-weight: 700; }
+    .ds { font-size: 10px; fill: #9C9AAE; }
+    .kv { font-size: 10px; fill: #EDE9DA; }
+    .ok { font-size: 10.5px; fill: #D7F626; font-weight: 700; }
+    .arr { stroke: #9C9AAE; stroke-width: 1.5; fill: none; }
+    .cap { font-size: 10px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 03 / DATA FILES · source/_data</text>
+  <text class="t h1" x="22" y="43">数据搬进 YAML，模板只留循环</text>
+  <text class="t sub" x="22" y="62">官方「数据文件」：source/_data/*.yml 加载为 site.data.&lt;文件名&gt;</text>
+
+  <!-- col 1: data -->
+  <rect class="pn2" x="20" y="80" width="196" height="84"/>
+  <rect class="hd" x="20" y="80" width="196" height="22"/>
+  <text class="t m fn" x="30" y="96">station.yml</text>
+  <text class="t m kv" x="30" y="118">rules: 4 条</text>
+  <text class="t ds" x="30" y="136">no / text 两个字段</text>
+  <text class="t ds" x="30" y="152">首页守则卡片用</text>
+
+  <rect class="pn2" x="20" y="172" width="196" height="116"/>
+  <rect class="hd" x="20" y="172" width="196" height="22"/>
+  <text class="t m fn" x="30" y="188">about.yml</text>
+  <text class="t m kv" x="30" y="210">skills: 8 · rules: 4</text>
+  <text class="t m kv" x="30" y="228">timeline: 7</text>
+  <text class="t m kv" x="30" y="246">bench: 5 · lately: 3</text>
+  <text class="t ds" x="30" y="268">关于页五块内容全在这</text>
+  <text class="t ds" x="30" y="282">改文案不用进模板</text>
+
+  <!-- col 2: templates -->
+  <rect class="pn" x="250" y="80" width="186" height="90"/>
+  <rect class="hd" x="250" y="80" width="186" height="22"/>
+  <text class="t m ft" x="260" y="96">index.ejs</text>
+  <text class="t m kv" x="260" y="120">site.data.station.rules</text>
+  <text class="t ds" x="260" y="140">forEach → &lt;li&gt;</text>
+  <text class="t ds" x="260" y="156">末项去掉 margin-bottom</text>
+
+  <rect class="pn" x="250" y="196" width="186" height="92"/>
+  <rect class="hd" x="250" y="196" width="186" height="22"/>
+  <text class="t m ft" x="260" y="212">about.ejs</text>
+  <text class="t m kv" x="260" y="236">site.data.about.*</text>
+  <text class="t ds" x="260" y="254">skills / rules / timeline</text>
+  <text class="t ds" x="260" y="270">bench / lately 五个循环</text>
+
+  <!-- arrows data -> template -->
+  <path class="arr" d="M218 124 L246 124"/>
+  <path class="arr" d="M218 236 L246 236"/>
+  <text class="t m cap" x="220" y="118" dx="0">→</text>
+  <text class="t m cap" x="220" y="230" dx="0">→</text>
+
+  <!-- col 3: output -->
+  <rect class="pn3" x="470" y="80" width="190" height="208"/>
+  <rect class="hd" x="470" y="80" width="190" height="22"/>
+  <text class="t m ft" x="480" y="96">public/</text>
+  <text class="t m kv" x="480" y="120">index.html</text>
+  <text class="t m kv" x="480" y="140">about/index.html</text>
+  <text class="t ds" x="480" y="164">首版 generate 后：</text>
+  <text class="t m ok" x="480" y="186">0 changed</text>
+  <text class="t ds" x="480" y="206">与基线逐字节一致</text>
+  <text class="t ds" x="480" y="228">包括空白与换行</text>
+  <text class="t ds" x="480" y="254">（EJS 的 -%&gt; 控制</text>
+  <text class="t ds" x="480" y="270">空白的方式要对）</text>
+
+  <!-- arrows template -> output -->
+  <path class="arr" d="M438 124 L466 124"/>
+  <path class="arr" d="M438 236 L466 236"/>
+
+  <!-- bottom -->
+  <rect class="pn" x="20" y="300" width="640" height="28"/>
+  <text class="t m cap" x="30" y="318">验收：node tools/compare-baseline.js --allow-added → changed 0（只多一个 .nojekyll）</text>
+</svg>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主题与页面调整：语言包、__() 与模板瘦身 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="把导航、页脚、文章页和 head 里的 50 条界面文案收进 themes/hollow/languages/zh-CN.yml，模板改用 __() 取值；哪些该抽、哪些不抽有一条明确的线；顺手删掉 5 个无引用的 helper，再用「改一个键看输出」证明语言文件真的被读到了。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-theme-i18n/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="主题与页面调整：语言包、__() 与模板瘦身 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="把导航、页脚、文章页和 head 里的 50 条界面文案收进 themes/hollow/languages/zh-CN.yml，模板改用 __() 取值；哪些该抽、哪些不抽有一条明确的线；顺手删掉 5 个无引用的 helper，再用「改一个键看输出」证明语言文件真的被读到了。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-theme-i18n/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="重构实录">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="EJS">
+<meta property="article:tag" content="国际化">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="主题与页面调整：语言包、__() 与模板瘦身 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="把导航、页脚、文章页和 head 里的 50 条界面文案收进 themes/hollow/languages/zh-CN.yml，模板改用 __() 取值；哪些该抽、哪些不抽有一条明确的线；顺手删掉 5 个无引用的 helper，再用「改一个键看输出」证明语言文件真的被读到了。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"主题与页面调整：语言包、__() 与模板瘦身","url":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-theme-i18n/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-theme-i18n/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"重构实录","keywords":["Hexo","EJS","国际化"],"description":"把导航、页脚、文章页和 head 里的 50 条界面文案收进 themes/hollow/languages/zh-CN.yml，模板改用 __() 取值；哪些该抽、哪些不抽有一条明确的线；顺手删掉 5 个无引用的 helper，再用「改一个键看输出」证明语言文件真的被读到了。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 13 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 12 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.012</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-012</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>主题与页面调整：<mark>语言包</mark>、__() 与模板瘦身</h1>
+        <p class="post-hero__lede">导航四个字、页脚六组标题、文章页十六处标签、head 里十四个标题模板——一共 50 条界面文案，从模板里搬进语言包。抽走的是结构，留下的是版式；抽完用一次「改键 → 输出变 → 还原 → 差异归零」证明它不是摆设。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>重构实录 / <i>Hexo</i></b></div>
+          <div><span>读完需要</span><b>13 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">I18</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01目标：界面文案不该和标签写在一起"><em>01</em>目标：界面文案不该和标签写在一起</a></li>
+          <li><a href="#02-的查找链路"><em>02</em>__() 的查找链路</a></li>
+          <li><a href="#03语言包怎么切键：50-个键，五组"><em>03</em>语言包怎么切键：50 个键，五组</a></li>
+          <li><a href="#04哪些抽、哪些不抽"><em>04</em>哪些抽、哪些不抽</a></li>
+          <li><a href="#05四个模板怎么改：以-nav-ejs-为例"><em>05</em>四个模板怎么改：以 nav.ejs 为例</a></li>
+          <li><a href="#06验证：改一个键，看页面变不变"><em>06</em>验证：改一个键，看页面变不变</a></li>
+          <li><a href="#07顺手清理：5-个没人调用的-helper"><em>07</em>顺手清理：5 个没人调用的 helper</a></li>
+          <li><a href="#08结果"><em>08</em>结果</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01目标：界面文案不该和标签写在一起"><span>01</span>目标：界面文案不该和标签写在一起</h2><p>R2 把「内容」搬走了。剩下的是另一类字：它们不是文章，也不是履历，而是<strong>界面本身的语言</strong>——「首页」「归档」「读完需要」「修订记录」「回到顶部」，以及每一类页面 <code>&lt;title&gt;</code> 里的模板（<code>%s · %s</code>、<code>栏目：%s · %s</code>）。</p>
+<p>这些字原来散在四个模板里。改完之后，导航里的这一行长这样：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;a class=&quot;nav__link&quot; href=&quot;&lt;%= url_for(&#x27;/&#x27;) %&gt;&quot;&gt;&lt;%= __(&#x27;nav.home&#x27;) %&gt;&lt;sup&gt;01&lt;/sup&gt;&lt;/a&gt;</code></pre></div>
+
+<p>改之前，<code>__(&#39;nav.home&#39;)</code> 那个位置就是写死的「首页」。问题在于：</p>
+<ul>
+<li>想给站点加一种语言（哪怕只是英文页面标题），得去四个模板里逐字替换，漏一处就中英混排。</li>
+<li>这些字和 HTML 结构粘在一起，想改「读完需要」的措辞，得先认出它是 <code>post__meta</code> 里的第几项。</li>
+<li>页面标题的模板（比如 <code>%s · %s</code>）分散在 <code>head.ejs</code> 的七八个 <code>if / else</code> 分支里，改一次分隔符要改八处。</li>
+</ul>
+<p>官方文档的「国际化（i18n）」给了标准做法：语言文件放 <code>themes/&lt;主题&gt;/languages/&lt;语言代码&gt;.yml</code>，模板里用 <code>__()</code> 取。R3 就是这件事，加上顺手清理主题里没人调用的 helper。</p>
+<h2 id="02-的查找链路"><span>02</span>__() 的查找链路</h2><div class="figure"><div class="figure__box"><img src="/hollow-fm/images/hexo-refactor-theme-i18n/fig-1.svg" alt="FIG.1 · i18n 查找链路：__(&#39;nav.home&#39;) 从语言包读取键，带参数时用 vsprintf 按顺序填 %s/%d；没命中则原样返回键名"></div><figcaption><b>FIG.1</b>i18n 查找链路：__(&#39;nav.home&#39;) 从语言包读取键，带参数时用 vsprintf 按顺序填 %s/%d；没命中则原样返回键名</figcaption></div>
+<p>Hexo 把主题 <code>languages/</code> 下的每个文件编译成一份「扁平化」的词典：嵌套的 YAML 键会被拍平成点分路径，<code>nav: home: &quot;首页&quot;</code> 变成 <code>nav.home → 首页</code>。模板里的 <code>__</code> 和 <code>_p</code> 由 Hexo 注入到模板局部变量里，用的时候写 <code>__(&#39;nav.home&#39;)</code>、<code>__(&#39;nav.home&#39;, arg1, arg2)</code>。</p>
+<p>语言的选择顺序：先看页面自己的 <code>lang</code>，没有就用 <code>_config.yml</code> 的 <code>language</code>（本站是 <code>zh-CN</code>），在语言包里依次查找。</p>
+<p>三件要记住的事：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>行为</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>带参数</td>
+<td><code>__(&#39;meta.tag_title&#39;, tagName, siteTitle)</code> 里的 <code>%s</code> 按参数顺序用 <code>vsprintf</code> 填；<code>%d</code> 填数字</td>
+</tr>
+<tr>
+<td>没命中</td>
+<td>原样返回键名——页面上会直接出现 <code>nav.home</code> 这样的字。好的失败方式：一眼能看见</td>
+</tr>
+<tr>
+<td><code>_p()</code></td>
+<td>和 <code>__()</code> 一样取键，但结果是 HTML（不转义）。本站没有用上，因为带 <code>&lt;span&gt;</code> 的标题没抽</td>
+</tr>
+</tbody></table></div>
+<h2 id="03语言包怎么切键：50-个键，五组"><span>03</span>语言包怎么切键：50 个键，五组</h2><div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-theme-i18n/zh-cn-yml.webp" alt="FIG.2 · 语言包 themes/hollow/languages/zh-CN.yml 的节选：nav / a11y / foot 三组，注释里写明用法与抽取边界"></div><figcaption><b>FIG.2</b>语言包 themes/hollow/languages/zh-CN.yml 的节选：nav / a11y / foot 三组，注释里写明用法与抽取边界</figcaption></div>
+<p><code>zh-CN.yml</code> 一共 50 个键，按「在页面的哪个部位出现」分成五组：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>组</th>
+<th>键数</th>
+<th>包含</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nav</code></td>
+<td>13</td>
+<td>home &#x2F; archive &#x2F; tags &#x2F; about &#x2F; back_home &#x2F; read_featured &#x2F; open_menu &#x2F; 各 aria-label</td>
+<td>顶栏、移动菜单</td>
+</tr>
+<tr>
+<td><code>a11y</code></td>
+<td>1</td>
+<td><code>skip_to_main</code></td>
+<td>「跳到正文」跳转链接</td>
+</tr>
+<tr>
+<td><code>foot</code></td>
+<td>6</td>
+<td>site &#x2F; channels &#x2F; recent &#x2F; all_archive &#x2F; 两个 aria-label</td>
+<td>页脚三栏</td>
+</tr>
+<tr>
+<td><code>post</code></td>
+<td>16</td>
+<td>author &#x2F; channel &#x2F; reading_time &#x2F; revision &#x2F; toc &#x2F; back_to_top &#x2F; view_archive &#x2F; tags &#x2F; copy_all &#x2F; changelog &#x2F; changelog_count &#x2F; prev &#x2F; next &#x2F; back &#x2F; all_posts &#x2F; home_weekly</td>
+<td>文章页</td>
+</tr>
+<tr>
+<td><code>meta</code></td>
+<td>14</td>
+<td>各页面 <code>&lt;title&gt;</code> 模板与 <code>description</code></td>
+<td><code>partials/head.ejs</code></td>
+</tr>
+</tbody></table></div>
+<p>带参数的键集中在 <code>meta</code> 和移动菜单：</p>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="attr">nav:</span>
+  <span class="attr">mobile_archive:</span> <span class="string">&quot;02 / %s POSTS&quot;</span>
+
+<span class="attr">post:</span>
+  <span class="attr">changelog_count:</span> <span class="string">&quot;%d 次修订&quot;</span>
+
+<span class="attr">meta:</span>
+  <span class="attr">post_title:</span> <span class="string">&quot;%s · %s&quot;</span>
+  <span class="attr">archive_desc:</span> <span class="string">&quot;空洞电台全部 %d 篇日志的时间线归档，按年份与月份倒序排列。&quot;</span>
+  <span class="attr">category_title:</span> <span class="string">&quot;栏目：%s · %s&quot;</span>
+  <span class="attr">category_desc:</span> <span class="string">&quot;空洞电台「%s」栏目下的全部文章，共 %d 篇。&quot;</span></code></pre></div>
+
+<p>参数顺序在调用处就固定了，写反了不报错、只会把标题和数字对调，所以模板里每一处都对照生成出来的 <code>&lt;title&gt;</code> 核对过——比如栏目页是 <code>栏目：造站日志 · 空洞电台 HOLLOW FM</code>，<code>%s</code> 依次是栏目名、站点名。</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>// partials/head.ejs
+pageTitle = __(&#x27;meta.category_title&#x27;, catName, siteTitle);   // 栏目：造站日志 · 空洞电台 HOLLOW FM
+pageDesc  = __(&#x27;meta.category_desc&#x27;, catName, catCount);     // …共 8 篇。</code></pre></div>
+
+<p>还有一个看起来不像文案的键：<code>meta.not_found_canonical: &quot;/404.html&quot;</code>。404 页的 canonical 地址原来写死成 <code>full_url_for(&#39;/404.html&#39;)</code>，顺手也收进来了，404 的规则和文案放在同一处。</p>
+<h2 id="04哪些抽、哪些不抽"><span>04</span>哪些抽、哪些不抽</h2><p>不是所有中文字都适合进语言包。这次划了一条线：<strong>抽「结构性界面文案」，留「与版式绑定的编辑性长文案」。</strong></p>
+<p>抽走的（结构性）：</p>
+<ul>
+<li>导航、页脚、按钮上的短词：首页、归档、标签、关于、回到顶部、复制全文……</li>
+<li>文章页的字段标签：作者、栏目、读完需要、修订、上一篇、下一篇</li>
+<li>页面标题与描述的模板</li>
+</ul>
+<p>没抽的（留在 EJS 与 <code>_data</code>）：</p>
+<ul>
+<li>首页 hero 的三行文案（在 <code>_config.hollow.yml</code> 里，属于站点配置）</li>
+<li>带 <code>&lt;span&gt;</code> 的标题：「最新广播」「标签墙」「谁在广播」「四件绝不干的事」——这些词的断行位置、高亮部分和版式是绑死的：<code>&lt;h2&gt;最新&lt;span&gt;广播&lt;/span&gt;&lt;/h2&gt;</code> 用语言包存要么存 HTML（那就要用 <code>_p</code>，语言包变模板），要么拆成两半（翻译时会碎）</li>
+<li>关于页的长段落、各页面的导语——它们是编辑内容，改版式时本来就要重写</li>
+</ul>
+<p>判断标准就一句：<strong>改它的时候，你是在改文案，还是在改版式？</strong> 前者进语言包，后者留模板。</p>
+<h2 id="05四个模板怎么改：以-nav-ejs-为例"><span>05</span>四个模板怎么改：以 nav.ejs 为例</h2><p>改动落在四个文件：<code>partials/nav.ejs</code>（13 处）、<code>partials/foot.ejs</code>（10 处）、<code>layout/post.ejs</code>（14 行、15 处）、<code>partials/head.ejs</code>（15 处）。改法都是同一个动作：把中文换成 <code>__(&#39;键&#39;)</code>，位置、空格、标签一个不动。</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-theme-i18n/nav-diff.webp" alt="FIG.3 · partials/nav.ejs 重构前后的行级差异（节选）：每一处改动只是把写死的中文换成 __(&#39;键&#39;)，标签与空白原样保留"></div><figcaption><b>FIG.3</b>partials/nav.ejs 重构前后的行级差异（节选）：每一处改动只是把写死的中文换成 __(&#39;键&#39;)，标签与空白原样保留</figcaption></div>
+<p>有参数的写法略有不同，拿移动菜单的两个为例：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;!-- 改之前 --&gt;
+&lt;a href=&quot;&lt;%= url_for(&#x27;/archives/&#x27;) %&gt;&quot;&gt;&lt;span&gt;归档&lt;/span&gt;&lt;i&gt;02 / &lt;%= hollow_count(postsTotal) %&gt; POSTS&lt;/i&gt;&lt;/a&gt;
+&lt;a href=&quot;&lt;%= url_for(&#x27;/tags/&#x27;) %&gt;&quot;&gt;&lt;span&gt;标签&lt;/span&gt;&lt;i&gt;03 / &lt;%= hollow_count(tagsTotal) %&gt; TAGS&lt;/i&gt;&lt;/a&gt;
+
+&lt;!-- 改之后 --&gt;
+&lt;a href=&quot;&lt;%= url_for(&#x27;/archives/&#x27;) %&gt;&quot;&gt;&lt;span&gt;&lt;%= __(&#x27;nav.archive&#x27;) %&gt;&lt;/span&gt;&lt;i&gt;&lt;%= __(&#x27;nav.mobile_archive&#x27;, hollow_count(postsTotal)) %&gt;&lt;/i&gt;&lt;/a&gt;
+&lt;a href=&quot;&lt;%= url_for(&#x27;/tags/&#x27;) %&gt;&quot;&gt;&lt;span&gt;&lt;%= __(&#x27;nav.tags&#x27;) %&gt;&lt;/span&gt;&lt;i&gt;&lt;%= __(&#x27;nav.mobile_tags&#x27;, hollow_count(tagsTotal)) %&gt;&lt;/i&gt;&lt;/a&gt;</code></pre></div>
+
+<p><code>hollow_count()</code> 那个 helper 是算「02 &#x2F; 8 POSTS」里两位编号和总数的，改完它作为参数传给 <code>__()</code>，格式串里只留 <code>%s</code>。同理，文章页的「3 次修订」是 <code>__(&#39;post.changelog_count&#39;, n)</code>，对应的键是 <code>&quot;%d 次修订&quot;</code>。</p>
+<p><code>&lt;title&gt;</code> 那一组要更小心一点，因为它在 <code>head.ejs</code> 里是一个连锁分支（文章 &#x2F; 栏目 &#x2F; 标签 &#x2F; 归档 &#x2F; 标签索引 &#x2F; 关于 &#x2F; 404），每个分支各自拼标题和描述。改法是把每个分支里的字符串拼接整句换成一次 <code>__()</code> 调用（第 03 节有示例），分支结构不动。<code>404</code> 的 canonical 也从这里走 <code>full_url_for(__(&#39;meta.not_found_canonical&#39;))</code>。</p>
+<h2 id="06验证：改一个键，看页面变不变"><span>06</span>验证：改一个键，看页面变不变</h2><p>改完直接 <code>compare-baseline</code> 是 0 changed——但「0 差异」只能证明没改坏，不能证明 <code>__()</code> 真的在读语言文件。万一 Hexo 把键没找到时的<strong>键名本身</strong>当成了默认值，而页面恰好没变呢？所以做了一次对照实验：把 <code>nav.home</code> 的值临时改成「首页X」，重新生成，数一数 <code>public/index.html</code> 里出现了几次。</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-theme-i18n/i18n-proof.webp" alt="FIG.4 · 对照实验：把 nav.home 改成「首页X」→ 首页出现 3 处；还原 → 0 处；再比对基线回到 OK"></div><figcaption><b>FIG.4</b>对照实验：把 nav.home 改成「首页X」→ 首页出现 3 处；还原 → 0 处；再比对基线回到 OK</figcaption></div>
+<div class="code"><div class="code__hd"><b>TEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>$ sed -i &#x27;s/  home: &quot;首页&quot;/  home: &quot;首页X&quot;/&#x27; themes/hollow/languages/zh-CN.yml
+$ npx hexo generate &gt;/dev/null &amp;&amp; grep -c &#x27;首页X&#x27; public/index.html
+3
+$ cp /tmp/zh-CN.bak themes/hollow/languages/zh-CN.yml &amp;&amp; npx hexo generate &gt;/dev/null
+$ grep -c &#x27;首页X&#x27; public/index.html
+0
+$ node tools/compare-baseline.js --allow-added | tail -1
+RESULT: OK（新增文件已放行）</code></pre></div>
+
+<p>「3」这个数字对得上：首页那一份 HTML 里 <code>nav.home</code> 出现在三个地方——桌面导航的「首页」、移动菜单的「首页」、页脚站点栏的「首页」。改动一个键、三处同时变，说明三处读的是同一个来源，而且真的是从 <code>zh-CN.yml</code> 读的。</p>
+<h2 id="07顺手清理：5-个没人调用的-helper"><span>07</span>顺手清理：5 个没人调用的 helper</h2><p>主题的 <code>scripts/helpers.js</code> 里注册了 24 个 helper。这次用最朴素的方法查了一遍引用：对每个名字，在 <code>layout/</code>、<code>scripts/</code>、<code>source/</code> 里全文搜一遍。有 5 个除了定义处以外没有任何引用：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>helper</th>
+<th>原来干什么</th>
+<th>为什么可以删</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>hollow_post_no</code></td>
+<td>给文章的日期序号补零到 3 位</td>
+<td><code>hollow_card</code> 内部直接调 <code>postNo()</code>，模板从没单独要过这个编号</td>
+</tr>
+<tr>
+<td><code>hollow_month_num</code></td>
+<td>把 moment 对象的月份补成两位</td>
+<td>归档页走 <code>hollow_archive()</code>，模板里没有单独取月份数字的地方</td>
+</tr>
+<tr>
+<td><code>hollow_day</code></td>
+<td>把日补成两位</td>
+<td>同上，归档的日期格式由 <code>hollow_archive()</code> 统一拼</td>
+</tr>
+<tr>
+<td><code>hollow_first_post</code></td>
+<td>取时间最早的一篇</td>
+<td>没有任何模板调用；卡片流来自 <code>hollow_posts()</code></td>
+</tr>
+<tr>
+<td><code>hollow_plain</code></td>
+<td>把 HTML 转成纯文本的一层包装</td>
+<td>摘要走 <code>hollow_excerpt()</code>；内部的 <code>plainText()</code> 仍被其他 helper 使用，删的只是没人用的注册</td>
+</tr>
+</tbody></table></div>
+<p>删掉的是<strong>注册</strong>，内部函数（<code>pad</code>、<code>postNo</code>、<code>plainText</code>、<code>sortedPosts</code>）只要还有人调用就原样留着。删完 <code>helpers.js</code> 里剩 19 个 helper，每一个都能指出调用处。重新生成、比对基线 0 changed——也反证了它们确实没人用。</p>
+<p>这类清理单看像洁癖，实际是给下一次重构减负：留着死代码，下次改 helper 时就要为「不知道还有谁在用」多花时间搜一遍。</p>
+<h2 id="08结果"><span>08</span>结果</h2><div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-theme-i18n/post-1440.webp" alt="FIG.5 · 重构后的文章页（1440 宽）：作者 / 栏目 / 读完需要 / 修订四个字段、目录、正文、上一篇下一篇——这些界面文案现在全部来自语言包，版式与重构前逐字节一致"></div><figcaption><b>FIG.5</b>重构后的文章页（1440 宽）：作者 / 栏目 / 读完需要 / 修订四个字段、目录、正文、上一篇下一篇——这些界面文案现在全部来自语言包，版式与重构前逐字节一致</figcaption></div>
+<p>R3 结束时：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>重构前</th>
+<th>重构后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语言文件</td>
+<td>无</td>
+<td><code>themes/hollow/languages/zh-CN.yml</code>（50 键）</td>
+</tr>
+<tr>
+<td>使用 <code>__()</code> 的模板</td>
+<td>0</td>
+<td>4（nav &#x2F; foot &#x2F; post &#x2F; head）</td>
+</tr>
+<tr>
+<td><code>helpers.js</code></td>
+<td>24 个 helper</td>
+<td>19 个</td>
+</tr>
+<tr>
+<td>与基线的差异</td>
+<td>—</td>
+<td>added 1（<code>.nojekyll</code>）· changed 0</td>
+</tr>
+</tbody></table></div>
+<p>到这一步，官方文档里和「工程结构」有关的东西都对齐得差不多了：配置在站点根、数据在 <code>_data</code>、文案在 <code>languages</code>、脚手架在 <code>scaffolds</code>、模板只做展示。剩下的两件更偏验证：链接和资源怎么保证一个不漏地活着，以及本地预览能验收什么。那是下一篇。</p>
+<blockquote>
+<p>本系列共 6 篇，这是第 4 篇。下一篇：《链接与资源处理 + 本地预览：从 <code>url_for</code> 到 <code>hexo server</code>》。</p>
+</blockquote>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+              <a class="chip" href="/hollow-fm/tags/EJS/">EJS</a>
+
+              <a class="chip" href="/hollow-fm/tags/%E5%9B%BD%E9%99%85%E5%8C%96/">国际化</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/hexo-refactor-content-data/"><span>上一篇</span><b>内容与数据迁移：把写死在模板里的字搬进 _data</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/hexo-refactor-links-assets-preview/"><span>下一篇</span><b>链接与资源处理 + 本地预览：从 url_for 到 hexo server</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · Hexo / EJS</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="Hexo EJS 数据文件" href="/hollow-fm/2026/12/hexo-refactor-content-data/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--5"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DAT</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.011</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>重构实录</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>内容与数据迁移：把写死在模板里的字搬进 _data</h3>
+    <p>首页守则四条、关于页的技能读数、写作守则、三年航线、工具台与在读写，从 EJS 模板搬进 source/_data/…</p>
+    <span class="post-card__ft"><span class="chip">Hexo</span><span class="chip">EJS</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo EJS" href="/hollow-fm/2026/12/ejs-rewrite-five-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--3"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">EJS</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.003</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>13 min</span></span>
+    <h3>用 EJS 重写 5 个页面：从写死的 HTML 到数据驱动的模板</h3>
+    <p>一个 layout、六个 partial、八个页面模板——把 5 个手写页面拆成模板之后，篇数、标签、天数、目录、上…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/hexo-refactor-links-assets-preview/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--6"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">LNK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.013</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>重构实录</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>链接与资源处理 + 本地预览：从 url_for 到 hexo server</h3>
+    <p>图片留在全局资源文件夹而不是 post_asset_folder，旧链接一个都不搬；check-links.js 升…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>

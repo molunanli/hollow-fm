@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="链接检查的两道门：门一检查站内 href/src 是否都带 /hollow-fm/ 前缀；门二把每条带前缀的链接还原成 public 下的文件并检查是否存在，620 条全部命中">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .pn2 { fill: #17171F; stroke: #D7F626; stroke-width: 1.5; }
+    .pn3 { fill: #17171F; stroke: #FF4D19; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .g { font-size: 11px; fill: #D7F626; font-weight: 700; }
+    .code { font-size: 9.5px; fill: #EDE9DA; }
+    .ds { font-size: 10px; fill: #9C9AAE; }
+    .bad { font-size: 10px; fill: #FF4D19; }
+    .ok { font-size: 11px; fill: #D7F626; font-weight: 700; }
+    .cap { font-size: 10px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 05 / LINKS &amp; ASSETS · check-links.js</text>
+  <text class="t h1" x="22" y="43">链接检查两道门：先看前缀，再看能不能落地</text>
+  <text class="t sub" x="22" y="62">部署脚本第 4 步调用；文章里的代码示例先剥掉再扫，避免误判</text>
+
+  <!-- gate 1 -->
+  <rect class="pn2" x="20" y="80" width="310" height="128"/>
+  <rect class="hd" x="20" y="80" width="310" height="24"/>
+  <text class="t m g" x="30" y="97">门 1 · 前缀（子路径部署的生死线）</text>
+  <text class="t m code" x="30" y="122">href|src="/…"</text>
+  <text class="t ds" x="30" y="140">必须以 root 前缀 /hollow-fm/ 开头；</text>
+  <text class="t ds" x="30" y="156">先剥掉 &lt;pre&gt; 与 &lt;code&gt;：文章里讲</text>
+  <text class="t ds" x="30" y="172">「别怎么写」的片段不是真链接</text>
+  <text class="t bad" x="30" y="194">违规示例：href="/assets/style.css"</text>
+
+  <!-- gate 2 -->
+  <rect class="pn2" x="350" y="80" width="310" height="128"/>
+  <rect class="hd" x="350" y="80" width="310" height="24"/>
+  <text class="t m g" x="360" y="97">门 2 · 可达（写得对，还要落得到）</text>
+  <text class="t m code" x="360" y="122">/hollow-fm/tags/%E8%AE%BE%E8%AE%A1/</text>
+  <text class="t ds" x="360" y="140">剥前缀 → decodeURIComponent → 去 ? 与 #</text>
+  <text class="t ds" x="360" y="156">以 / 结尾补 index.html，查 public/ 下文件</text>
+  <text class="t ds" x="360" y="172">存在即命中；否则记 broken，退出码 1</text>
+  <text class="t ok" x="360" y="194">→ public/tags/设计/index.html ✓</text>
+
+  <!-- result -->
+  <rect class="pn3" x="20" y="222" width="640" height="44"/>
+  <text class="t m ok" x="34" y="241">结果：门 1 全部通过 · 门 2 可达 620 条站内链接全部命中 public/ 文件</text>
+  <text class="t m cap" x="34" y="258">每次 generate 后跑一遍；新增文章、改标签、换目录都会让它重新数一遍</text>
+
+  <!-- assets note -->
+  <rect class="pn" x="20" y="278" width="640" height="48"/>
+  <text class="t m cap" x="32" y="296">图片：留在 source/images/&lt;slug&gt;/，Markdown 写 images/…（marked 的 prependRoot 补上前缀）</text>
+  <text class="t m cap" x="32" y="313">不开 post_asset_folder：那会把图片挪到 /2026/12/&lt;slug&gt;/，旧链接全部失效</text>
+</svg>

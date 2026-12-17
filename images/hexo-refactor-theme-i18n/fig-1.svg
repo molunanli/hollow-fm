@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="国际化文案查找链路：模板调用 __() 并传入参数，Hexo 按页面语言与站点语言在 themes/hollow/languages/zh-CN.yml 中查键，用 vsprintf 填充占位符后输出；没命中则原样返回键名">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .pn2 { fill: #17171F; stroke: #D7F626; stroke-width: 1.5; }
+    .pn3 { fill: #17171F; stroke: #FF4D19; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .fn { font-size: 10.5px; fill: #EDE9DA; font-weight: 700; }
+    .code { font-size: 9.5px; fill: #D7F626; }
+    .ds { font-size: 10px; fill: #9C9AAE; }
+    .ok { font-size: 11px; fill: #D7F626; font-weight: 700; }
+    .arr { stroke: #9C9AAE; stroke-width: 1.5; fill: none; }
+    .cap { font-size: 10px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 04 / I18N · languages/zh-CN.yml + __()</text>
+  <text class="t h1" x="22" y="43">文案不再写死在模板：__('key') 的查找链路</text>
+  <text class="t sub" x="22" y="62">语言文件放在 themes/hollow/languages/，文件名就是语言代码 zh-CN.yml</text>
+
+  <!-- B1 template -->
+  <rect class="pn" x="18" y="82" width="142" height="104"/>
+  <rect class="hd" x="18" y="82" width="142" height="22"/>
+  <text class="t m fn" x="28" y="98">模板</text>
+  <text class="t m code" x="28" y="122">__('nav.home')</text>
+  <text class="t ds" x="28" y="142">带参数：</text>
+  <text class="t m code" x="28" y="158">__('meta.tag_title',</text>
+  <text class="t m code" x="28" y="172">  name, siteTitle)</text>
+
+  <!-- B2 language file -->
+  <rect class="pn2" x="176" y="82" width="152" height="104"/>
+  <rect class="hd" x="176" y="82" width="152" height="22"/>
+  <text class="t m fn" x="186" y="98">语言包</text>
+  <text class="t ds" x="186" y="120">themes/hollow/</text>
+  <text class="t ds" x="186" y="134">languages/zh-CN.yml</text>
+  <text class="t m code" x="186" y="156">nav.home: 首页</text>
+  <text class="t ds" x="186" y="174">flatten 成点分键</text>
+
+  <!-- B3 lookup -->
+  <rect class="pn" x="344" y="82" width="158" height="104"/>
+  <rect class="hd" x="344" y="82" width="158" height="22"/>
+  <text class="t m fn" x="354" y="98">查找与格式化</text>
+  <text class="t ds" x="354" y="120">page.lang → config.language</text>
+  <text class="t ds" x="354" y="136">→ 语言包列表，依次查</text>
+  <text class="t ds" x="354" y="158">命中后 vsprintf：</text>
+  <text class="t ds" x="354" y="174">%s / %d 按参数顺序填</text>
+
+  <!-- B4 output -->
+  <rect class="pn3" x="518" y="82" width="144" height="104"/>
+  <rect class="hd" x="518" y="82" width="144" height="22"/>
+  <text class="t m fn" x="528" y="98">输出</text>
+  <text class="t ok" x="528" y="124">首页</text>
+  <text class="t ok" x="528" y="146">标签：设计 ·</text>
+  <text class="t ok" x="528" y="164">空洞电台 HOLLOW FM</text>
+  <text class="t ds" x="528" y="182">没命中则原样返回键名</text>
+
+  <!-- arrows -->
+  <path class="arr" d="M162 134 L172 134"/>
+  <path class="arr" d="M330 134 L340 134"/>
+  <path class="arr" d="M504 134 L514 134"/>
+
+  <!-- notes -->
+  <rect class="pn" x="18" y="202" width="314" height="82"/>
+  <rect class="hd" x="18" y="202" width="314" height="22"/>
+  <text class="t m fn" x="28" y="218">抽了哪些（50 个键）</text>
+  <text class="t ds" x="28" y="240">nav：首页 / 归档 / 标签 / 关于 / 读头条 …</text>
+  <text class="t ds" x="28" y="258">foot：站点 / 栏目 / 最近更新 / 更早的全部</text>
+  <text class="t ds" x="28" y="276">post：作者 / 栏目 / 读完需要 / 修订 / 复制全文 …</text>
+
+  <rect class="pn" x="348" y="202" width="314" height="82"/>
+  <rect class="hd" x="348" y="202" width="314" height="22"/>
+  <text class="t m fn" x="358" y="218">没抽的（与版式绑定）</text>
+  <text class="t ds" x="358" y="240">首页 hero、「最新广播」「标签墙」这类</text>
+  <text class="t ds" x="358" y="258">带 &lt;span&gt; 的标题、编辑性长文案</text>
+  <text class="t ds" x="358" y="276">留在 EJS / _data：改版式时本来就要改模板</text>
+
+  <!-- bottom -->
+  <rect class="pn" x="18" y="296" width="644" height="30"/>
+  <text class="t m cap" x="28" y="315">对照验证：把 nav.home 临时改成「首页X」→ 输出变 3 处；还原 → 0 changed（说明 __() 真的在读语言文件）</text>
+</svg>

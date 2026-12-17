@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重构之前先冻结基线：给已能跑的 Hexo 站做一次体检 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="站点能跑之后，对照 hexo.io/zh-cn 的 10 个章节逐项体检，把 67 个产物文件冻结成 sha256 清单，再写一个比对脚本当护栏——重构第一步不是改代码，而是证明自己没改坏。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-baseline/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="重构之前先冻结基线：给已能跑的 Hexo 站做一次体检 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="站点能跑之后，对照 hexo.io/zh-cn 的 10 个章节逐项体检，把 67 个产物文件冻结成 sha256 清单，再写一个比对脚本当护栏——重构第一步不是改代码，而是证明自己没改坏。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-baseline/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="重构实录">
+<meta property="article:tag" content="独立博客">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="重构">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="重构之前先冻结基线：给已能跑的 Hexo 站做一次体检 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="站点能跑之后，对照 hexo.io/zh-cn 的 10 个章节逐项体检，把 67 个产物文件冻结成 sha256 清单，再写一个比对脚本当护栏——重构第一步不是改代码，而是证明自己没改坏。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"重构之前先冻结基线：给已能跑的 Hexo 站做一次体检","url":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-baseline/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-baseline/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"重构实录","keywords":["独立博客","Hexo","重构"],"description":"站点能跑之后，对照 hexo.io/zh-cn 的 10 个章节逐项体检，把 67 个产物文件冻结成 sha256 清单，再写一个比对脚本当护栏——重构第一步不是改代码，而是证明自己没改坏。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 13 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 12 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.009</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-009</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>重构之前先<mark>冻结基线</mark>：给已能跑的 Hexo 站做一次体检</h1>
+        <p class="post-hero__lede">上一季收尾时站点已经上线。这次要动的是骨架：配置位置、脚手架、数据文件、语言包。动骨架之前，先给现有产物拍一张逐字节的存档——67 个文件、23 个 HTML、2,147,902 字节。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>重构实录 / <i>独立博客</i></b></div>
+          <div><span>读完需要</span><b>13 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">BAS</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01为什么要重构一个已经能跑的站"><em>01</em>为什么要重构一个已经能跑的站</a></li>
+          <li><a href="#02先看整条路线"><em>02</em>先看整条路线</a></li>
+          <li><a href="#03对照官方文档列差距表"><em>03</em>对照官方文档列差距表</a></li>
+          <li><a href="#04冻结基线：67-个文件、23-个-html、2-147-902-字节"><em>04</em>冻结基线：67 个文件、23 个 HTML、2,147,902 字节</a></li>
+          <li><a href="#05compare-baseline-js：四条规则与一个坑"><em>05</em>compare-baseline.js：四条规则与一个坑</a></li>
+          <li><a href="#06基线什么时候可以破"><em>06</em>基线什么时候可以破</a></li>
+          <li><a href="#07起点长什么样"><em>07</em>起点长什么样</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01为什么要重构一个已经能跑的站"><span>01</span>为什么要重构一个已经能跑的站</h2><p>上一季《空洞电台建站记》收尾时，这个站已经是能用的：8 篇文章、7 个页面模板、5 个自托管字体、一条 <code>deploy.sh</code> 发布命令，线上 15 个路由全部 200。能跑，但把工程结构和 hexo.io&#x2F;zh-cn 的文档并排摊开看，会发现不少「跑得起来但不合规范」的地方：</p>
+<ul>
+<li>主题配置在 <code>themes/hollow/_config.yml</code> 里。换一次主题，台名、联系方式、开播日期全得手抄回去，抄漏一行不会报错，只会悄悄变空。</li>
+<li><code>_config.yml</code> 里同时躺着 <code>highlight</code> 和 <code>prismjs</code> 两套高亮配置，却没有 Hexo 7 真正认的那个 <code>syntax_highlighter</code> 键。</li>
+<li>没有 <code>scaffolds/</code>。每写一篇新文章，都是复制一篇旧文章再改 front-matter，旧文章里多余的空字段也跟着一起搬。</li>
+<li>首页的「电台守则」四条、关于页的技能读数、三年航线、工具台、在读写，全部写死在 EJS 模板里。改一个字都要动模板，模板越写越长。</li>
+<li>界面文案——导航、页脚、文章页上的「读完需要」「修订记录」「回到顶部」——全是硬编码中文，没有 <code>languages/</code> 目录。</li>
+<li><code>hexo clean</code> 从没跑过。清理缓存一直是手工 <code>rm -rf public</code> 加 <code>rm -f db.json</code>。</li>
+</ul>
+<p>这次重构只做一件事：<strong>把工程结构对齐官方文档，不动视觉。</strong> 所以先立三条口径：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对齐官方规范</td>
+<td>配置位置、目录结构、数据文件、国际化、脚手架，按文档来</td>
+</tr>
+<tr>
+<td>不动视觉</td>
+<td>R1–R3 每一步之后，生成的 HTML 与重构前<strong>逐字节一致</strong></td>
+</tr>
+<tr>
+<td>不动链接</td>
+<td>8 篇旧文章的全部地址、栏目、标签、图片、字体 URL 保持可访问</td>
+</tr>
+</tbody></table></div>
+<p>「不动视觉」不能靠肉眼看着差不多来担保。所以第 0 步不是改代码，是冻结基线。</p>
+<h2 id="02先看整条路线"><span>02</span>先看整条路线</h2><div class="figure"><div class="figure__box"><img src="/hollow-fm/images/hexo-refactor-baseline/fig-1.svg" alt="FIG.1 · 六阶段路线图：R0 冻结基线，R1–R4 逐字节比对的重构，R5 写成本系列，R6 发布与线上复核"></div><figcaption><b>FIG.1</b>六阶段路线图：R0 冻结基线，R1–R4 逐字节比对的重构，R5 写成本系列，R6 发布与线上复核</figcaption></div>
+<p>六个阶段里，真正允许「产物发生变化」的只有 R5 和 R6。R1 到 R4 是纯重构：改的是工程结构，产出必须和重构前一模一样。这也是为什么路线图里 R0 画在最前面——没有基线，后面每一个 0 差异都无从谈起。</p>
+<h2 id="03对照官方文档列差距表"><span>03</span>对照官方文档列差距表</h2><p>先把 hexo.io&#x2F;zh-cn 的章节和本站现状逐项对照，列出差距。这张表就是整个重构的任务清单：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>官方文档章节</th>
+<th>本站现状</th>
+<th>动作</th>
+<th>阶段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>配置 · 独立的 <code>_config.[theme].yml</code></td>
+<td>主题配置在 <code>themes/hollow/_config.yml</code></td>
+<td>搬到站点根 <code>_config.hollow.yml</code>；主题内 <code>_config.yml</code> 只留默认值</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>配置 · 站点分组 &#x2F; <code>include</code> &#x2F; <code>syntax_highlighter</code></td>
+<td>注释零散，没有 <code>syntax_highlighter</code></td>
+<td>按官方 12 个分组重写；显式 <code>syntax_highlighter: highlight.js</code>；<code>include</code> 放行 <code>.nojekyll</code></td>
+<td>R1</td>
+</tr>
+<tr>
+<td>写作 · 脚手架（<code>scaffolds</code>）</td>
+<td>无 <code>scaffolds/</code> 目录</td>
+<td>新增 <code>post.md</code> &#x2F; <code>page.md</code> &#x2F; <code>draft.md</code>，字段对齐主题 front-matter</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>数据文件（<code>source/_data</code>）</td>
+<td>首页守则、关于页五组数据全写死在 EJS</td>
+<td>搬进 <code>source/_data/station.yml</code> 与 <code>about.yml</code>，模板读 <code>site.data.*</code></td>
+<td>R2</td>
+</tr>
+<tr>
+<td>国际化（<code>languages/</code> + <code>__()</code>）</td>
+<td>界面文案全写死在模板里</td>
+<td>新增 <code>themes/hollow/languages/zh-CN.yml</code>，导航 &#x2F; 页脚 &#x2F; 文章页 &#x2F; head 改用 <code>__()</code></td>
+<td>R3</td>
+</tr>
+<tr>
+<td>主题（五件套）</td>
+<td><code>_config.yml / layout / scripts / source</code> 齐全，缺 <code>languages</code></td>
+<td>补齐 <code>languages</code>；清掉 5 个无引用的 helper</td>
+<td>R3</td>
+</tr>
+<tr>
+<td>资源文件夹</td>
+<td>图片在 <code>source/images/&lt;slug&gt;/</code>，md 里写相对路径</td>
+<td>保留全局资源文件夹，<strong>不开</strong> <code>post_asset_folder</code>（否则旧图片 URL 全部搬家）</td>
+<td>R4</td>
+</tr>
+<tr>
+<td>服务器 &#x2F; 指令</td>
+<td><code>hexo generate</code> 用过，<code>hexo clean</code> 没验过</td>
+<td>实测 <code>hexo clean</code>、<code>hexo server -p 4000</code>，并把链接检查升级成两道门</td>
+<td>R4</td>
+</tr>
+<tr>
+<td>GitHub Pages 部署</td>
+<td><code>deploy.sh</code> 一条命令</td>
+<td>保留门禁链；补 <code>.nojekyll</code>；<code>npm run deploy</code> 接到 <code>deploy.sh --fonts</code></td>
+<td>R4 &#x2F; R6</td>
+</tr>
+</tbody></table></div>
+<p>表格里没有「重写模板」「换主题」「改样式」。这次重构的动词只有搬家、外置、补缺，没有重做。</p>
+<h2 id="04冻结基线：67-个文件、23-个-html、2-147-902-字节"><span>04</span>冻结基线：67 个文件、23 个 HTML、2,147,902 字节</h2><p>基线存三样东西：产物快照、工程快照、sha256 清单。先看产物这一头：</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-baseline/baseline-terminal.webp" alt="FIG.2 · 冻结基线与首次比对：盘点 67 个文件 / 23 个 HTML / 2,147,902 字节，复制 public 与工程文件，再跑 compare-baseline.js 得到 0 差异"></div><figcaption><b>FIG.2</b>冻结基线与首次比对：盘点 67 个文件 / 23 个 HTML / 2,147,902 字节，复制 public 与工程文件，再跑 compare-baseline.js 得到 0 差异</figcaption></div>
+<div class="code"><div class="code__hd"><b>PLAINTEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>$ find public -type f | wc -l          # 67
+$ find public -name &#x27;*.html&#x27; | wc -l   # 23
+$ du -sb public | cut -f1              # 2147902
+$ cp -r public ../_build/hollow-refactor-before/public
+$ cp -r _config.yml package.json .gitignore deploy.sh tools themes source ../_build/hollow-refactor-before/project/</code></pre></div>
+
+<p>67 个文件里 23 个是 HTML：8 篇文章 + 首页 + 归档 + 标签索引 + 8 个标签页 + 关于 + 404 + 栏目页……数下来正好对得上当时的路由表。剩下的 44 个是 feed、样式、脚本、字体、SVG、WebP 这类静态资源。</p>
+<p>为什么不直接用 git 当基线？因为 <code>public/</code> 不进版本库——<code>.gitignore</code> 里躺着它，推送的 <code>gh-pages</code> 分支又是每次整份覆盖的产物快照。产物和工作区之间没有可回溯的对应关系，只能自己冻一份。</p>
+<p>清单 <code>_build/hollow-refactor-before/manifest.json</code> 长这样，每个文件一条路径、大小、sha256：</p>
+<div class="code"><div class="code__hd"><b>JSON</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="punctuation">&#123;</span>
+  <span class="attr">&quot;created&quot;</span><span class="punctuation">:</span> <span class="string">&quot;2026-12-17&quot;</span><span class="punctuation">,</span>
+  <span class="attr">&quot;hexo&quot;</span><span class="punctuation">:</span> <span class="string">&quot;7.3.0&quot;</span><span class="punctuation">,</span>
+  <span class="attr">&quot;count&quot;</span><span class="punctuation">:</span> <span class="number">67</span><span class="punctuation">,</span>
+  <span class="attr">&quot;files&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span>
+    <span class="punctuation">&#123;</span>
+      <span class="attr">&quot;path&quot;</span><span class="punctuation">:</span> <span class="string">&quot;public/2026/09/sticker-system/index.html&quot;</span><span class="punctuation">,</span>
+      <span class="attr">&quot;size&quot;</span><span class="punctuation">:</span> <span class="number">26399</span><span class="punctuation">,</span>
+      <span class="attr">&quot;sha256&quot;</span><span class="punctuation">:</span> <span class="string">&quot;4a1afe78c003cdd219fe6be7083288266c7ab2d68a831e51f434bd925bbe1218&quot;</span>
+    <span class="punctuation">&#125;</span>
+  <span class="punctuation">]</span>
+<span class="punctuation">&#125;</span></code></pre></div>
+
+<p>工程快照 <code>project/</code> 是另一重保险：<code>_config.yml</code>、<code>package.json</code>、<code>.gitignore</code>、<code>deploy.sh</code>、<code>tools/</code>、<code>themes/</code>、<code>source/</code> 在动手前各拷一份。重构到哪一步发现不对劲，可以和快照 <code>diff -r</code> 看究竟改了什么，不用凭记忆回忆。</p>
+<div class="note">
+  <b>三个目录，别放错</b>
+  <p>基线在 <code>_build/hollow-refactor-before/</code>，不在工程目录里。它是一次性的验收参照，不该进版本库，也不该跟着站点一起部署。</p>
+</div>
+
+<h2 id="05compare-baseline-js：四条规则与一个坑"><span>05</span>compare-baseline.js：四条规则与一个坑</h2><p>比对脚本放在 <code>tools/compare-baseline.js</code>，规则只有四条：</p>
+<ol>
+<li>遍历 <code>public/</code> 下每个文件，算 sha256，得到「现在的清单」。</li>
+<li>和基线清单逐条对：多出来的是 added，少了的是 removed，哈希不同的是 changed。</li>
+<li>removed 或 changed 非空 → 打印 <code>RESULT: FAIL</code> 并以退出码 1 退出，直接卡住流程。</li>
+<li>added 非空默认也失败，只有显式带上 <code>--allow-added</code> 才放行——新增文件必须是被预期的那个，不能默默多出来。</li>
+</ol>
+<p>核心代码不到二十行：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">const</span> added = [], removed = [], changed = [];
+<span class="keyword">for</span> (<span class="keyword">const</span> [p, v] <span class="keyword">of</span> now) &#123;
+  <span class="keyword">const</span> b = baseMap.<span class="title function_">get</span>(p);
+  <span class="keyword">if</span> (!b) added.<span class="title function_">push</span>(p);
+  <span class="keyword">else</span> <span class="keyword">if</span> (b.<span class="property">sha256</span> !== v.<span class="property">sha256</span>) changed.<span class="title function_">push</span>(p + <span class="string">&#x27;  (&#x27;</span> + b.<span class="property">size</span> + <span class="string">&#x27; → &#x27;</span> + v.<span class="property">size</span> + <span class="string">&#x27; B)&#x27;</span>);
+&#125;
+<span class="keyword">for</span> (<span class="keyword">const</span> p <span class="keyword">of</span> baseMap.<span class="title function_">keys</span>()) <span class="keyword">if</span> (!now.<span class="title function_">has</span>(p)) removed.<span class="title function_">push</span>(p);
+<span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;baseline &#x27;</span> + base.<span class="property">files</span>.<span class="property">length</span> + <span class="string">&#x27; files · now &#x27;</span> + now.<span class="property">size</span>
+  + <span class="string">&#x27; files · added &#x27;</span> + added.<span class="property">length</span> + <span class="string">&#x27; · removed &#x27;</span> + removed.<span class="property">length</span> + <span class="string">&#x27; · changed &#x27;</span> + changed.<span class="property">length</span>);
+<span class="keyword">if</span> (removed.<span class="property">length</span> || changed.<span class="property">length</span> || (added.<span class="property">length</span> &amp;&amp; !allowAdded)) process.<span class="title function_">exit</span>(<span class="number">1</span>);</code></pre></div>
+
+<p>changed 那一行顺手把新旧字节数打成 <code>21393 → 21400 B</code> 的形式，后面定位差异时这一步省了非常多时间——看到 7 个字节的差，立刻知道是某处多了个空格而不是内容被改了。</p>
+<p>写这个脚本时踩的坑值得记一笔：第一次跑出来 <code>added 67 · removed 67</code>，两边明明都是同一批文件。原因是遍历 <code>public/</code> 时收集的是绝对路径 <code>E:\project\...\public\index.html</code>，而清单里的 <code>path</code> 是 <code>public/index.html</code>，两个 Map 的键根本对不上，自家人不认识自家人。改一行就好：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="comment">// 统一成相对工程根、正斜杠的路径，和清单里的 path 同一种写法</span>
+acc.<span class="title function_">push</span>(path.<span class="title function_">relative</span>(<span class="variable constant_">ROOT</span>, p).<span class="title function_">replace</span>(<span class="regexp">/\\/g</span>, <span class="string">&#x27;/&#x27;</span>));</code></pre></div>
+
+<p>Windows 的反斜杠也一并换成正斜杠，否则路径在 JSON 里要多一层转义，和清单永远匹配不上。</p>
+<h2 id="06基线什么时候可以破"><span>06</span>基线什么时候可以破</h2><p>基线是重构阶段的护栏，不是永久门禁。它的有效期和失效点都要提前说清楚：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>允许的差异</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R1 配置与目录</td>
+<td>added 0 · removed 0 · changed 0</td>
+<td>纯搬家，产物应逐字节一致</td>
+</tr>
+<tr>
+<td>R1 加入 <code>.nojekyll</code> 后</td>
+<td>added 1（<code>--allow-added</code>），其余 0</td>
+<td><code>.nojekyll</code> 是新增文件，在预期之内</td>
+</tr>
+<tr>
+<td>R2 数据文件、R3 i18n</td>
+<td>0 &#x2F; 0 &#x2F; 0</td>
+<td>每一步改完立刻跑</td>
+</tr>
+<tr>
+<td>R5 写系列文章</td>
+<td>不再要求一致</td>
+<td>首页多 6 张卡片、归档、标签、字体子集都会变——这是内容变化，不是重构回归</td>
+</tr>
+</tbody></table></div>
+<p>说得直白一点：<strong>从 R5 开始，站点内容变了，<code>compare-baseline</code> 一定会 FAIL，这是对的。</strong> 基线到此归档，日常门禁换成另外两件：链接检查（R4 那篇讲）和本地 CDP 复核（同样在 R4 那篇）。</p>
+<h2 id="07起点长什么样"><span>07</span>起点长什么样</h2><div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-baseline/home-1440.webp" alt="FIG.3 · 起点：重构完成后的首页（1440 宽）。布局、配色、卡片样式与重构前一致；变的只是内容——多了这一组重构实录"></div><figcaption><b>FIG.3</b>起点：重构完成后的首页（1440 宽）。布局、配色、卡片样式与重构前一致；变的只是内容——多了这一组重构实录</figcaption></div>
+<p>截这张图是在重构做完、系列文章陆续写完的时候。拿它当「起点」看的是皮：顶栏四宫格导航、hero 的巨型标题、数据条的四个数字、卡片的胶带和实心阴影——后面每一个阶段要守住的就是这些。至于内容，重构前是 8 篇，加上这一组是 14 篇，那是 R5 之后才允许发生的变化。</p>
+<p>下一篇开始动手：把主题配置搬到站点根，把 <code>_config.yml</code> 按官方分组重排，给 <code>scaffolds/</code> 开局，再删掉两个装了没用过的依赖。</p>
+<blockquote>
+<p>本系列共 6 篇，这是第 1 篇。下一篇：《目录与配置回家：<code>_config.hollow.yml</code>、<code>scaffolds</code> 与该删的依赖》。</p>
+</blockquote>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/">独立博客</a>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+              <a class="chip" href="/hollow-fm/tags/%E9%87%8D%E6%9E%84/">重构</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/launch-checklist-and-retro/"><span>上一篇</span><b>上线检查清单与复盘：这次迁移踩过的 7 个坑</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/hexo-refactor-config-migration/"><span>下一篇</span><b>目录与配置回家：_config.hollow.yml、scaffolds 与该删的依赖</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · 独立博客 / Hexo</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/hexo-refactor-links-assets-preview/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--6"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">LNK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.013</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>重构实录</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>链接与资源处理 + 本地预览：从 url_for 到 hexo server</h3>
+    <p>图片留在全局资源文件夹而不是 post_asset_folder，旧链接一个都不搬；check-links.js 升…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="Hexo 重构 配置" href="/hollow-fm/2026/12/hexo-refactor-config-migration/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--4"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CFG</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.010</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>重构实录</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>目录与配置回家：_config.hollow.yml、scaffolds 与该删的依赖</h3>
+    <p>主题配置搬到站点根 _config.hollow.yml，主题内只留出厂默认值；_config.yml 按官方 12…</p>
+    <span class="post-card__ft"><span class="chip">Hexo</span><span class="chip">重构</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/launch-checklist-and-retro/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.008</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>上线检查清单与复盘：这次迁移踩过的 7 个坑</h3>
+    <p>七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo +…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>
