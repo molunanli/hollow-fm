@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="deploy.sh 的六个步骤：查 4000 端口、清缓存并生成、核验产物、推送 gh-pages、提交、轮询线上直到 200">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .bd { fill: #D7F626; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .num { font-size: 10px; fill: #0E0E12; font-weight: 700; }
+    .bt { font-size: 11px; font-weight: 700; fill: #EDE9DA; }
+    .bdd { font-size: 9.5px; fill: #9C9AAE; }
+    .cap { font-size: 10.5px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 01 / deploy.sh · 6 STEPS</text>
+  <text class="t h1" x="22" y="43">一条命令的六步：从 generate 到线上 200</text>
+  <text class="t sub" x="22" y="62">./deploy.sh "提交说明" —— 加 --fonts 会先重跑一次字体子集，任何一步失败即 exit 1</text>
+
+  <!-- row 1 -->
+  <rect class="pn" x="20" y="76" width="314" height="62"/>
+  <rect class="bd" x="32" y="88" width="24" height="18"/>
+  <text class="t m num" x="44" y="101" text-anchor="middle">1</text>
+  <text class="t bt" x="66" y="101">查 4000 端口</text>
+  <text class="t bdd" x="34" y="123">有监听就停下：server 会把旧的 db.json 写回去</text>
+
+  <rect class="pn" x="346" y="76" width="314" height="62"/>
+  <rect class="bd" x="358" y="88" width="24" height="18"/>
+  <text class="t m num" x="370" y="101" text-anchor="middle">2</text>
+  <text class="t bt" x="392" y="101">清缓存 → 生成</text>
+  <text class="t bdd" x="360" y="123">rm db.json；npx hexo generate</text>
+
+  <!-- row 2 -->
+  <rect class="pn" x="20" y="152" width="314" height="62"/>
+  <rect class="bd" x="32" y="164" width="24" height="18"/>
+  <text class="t m num" x="44" y="177" text-anchor="middle">3</text>
+  <text class="t bt" x="66" y="177">核验产物</text>
+  <text class="t bdd" x="34" y="199">最新 slug 在首页 · 站内链接全带 /hollow-fm/</text>
+
+  <rect class="pn" x="346" y="152" width="314" height="62"/>
+  <rect class="bd" x="358" y="164" width="24" height="18"/>
+  <text class="t m num" x="370" y="177" text-anchor="middle">4</text>
+  <text class="t bt" x="392" y="177">推送 gh-pages</text>
+  <text class="t bdd" x="360" y="199">清空 .deploy_git 工作树；cp -rf ../public/. .</text>
+
+  <!-- row 3 -->
+  <rect class="pn" x="20" y="228" width="314" height="62"/>
+  <rect class="bd" x="32" y="240" width="24" height="18"/>
+  <text class="t m num" x="44" y="253" text-anchor="middle">5</text>
+  <text class="t bt" x="66" y="253">提交并强制推送</text>
+  <text class="t bdd" x="34" y="275">git add -A；commit；push -f origin gh-pages</text>
+
+  <rect class="pn" x="346" y="228" width="314" height="62"/>
+  <rect class="bd" x="358" y="240" width="24" height="18"/>
+  <text class="t m num" x="370" y="253" text-anchor="middle">6</text>
+  <text class="t bt" x="392" y="253">轮询线上 200</text>
+  <text class="t bdd" x="360" y="275">10 次 × 15 秒：前 3 次 404，第 4 次 200</text>
+
+  <text class="t m cap" x="22" y="320">首次真实记录：Pages 还在构建时，首页与文章页一起 404，约 45 秒后同时转为 200</text>
+</svg>

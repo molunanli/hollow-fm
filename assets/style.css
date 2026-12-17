@@ -1272,3 +1272,34 @@ hr{ border:0; height:1px; background:var(--ink-3); margin:0; }
 .code .deletion{ color:#FF6B6B; }
 .code .strong{ font-weight:700; }
 .code .emphasis{ font-style:italic; }
+
+/* ------------------------------------------------------------------
+   文章插图（themes/hollow/scripts/filters.js 的 figureize 生成）
+   SVG 图走 .figure__box（16:8 框），浏览器截图走 .figure__shot（不裁切）
+   ------------------------------------------------------------------ */
+.figure__shot{ border:1.5px solid var(--ink-3); overflow:hidden; background:var(--ink); }
+.figure__shot img{ width:100%; height:auto; }
+.figure__box img{ width:100%; height:auto; }
+
+/* ------------------------------------------------------------------
+   文章内的 GFM 表格（《造站日志》系列引入）
+   themes/hollow/scripts/filters.js 的 wrapTables 把 <table> 包进 .tbl，
+   窄屏时在框内横向滚动，不撑破 .article
+   ------------------------------------------------------------------ */
+.tbl{ margin:26px 0; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  border:var(--bd) solid var(--ink-3); background:#12121A; box-shadow:6px 6px 0 rgba(0,0,0,.5); }
+.article__body .tbl table{ width:100%; min-width:560px; border-collapse:collapse; margin:0;
+  font-size:13.2px; line-height:1.72; color:#CBC9D7; }
+.article__body .tbl th{ text-align:left; font:700 10px/1.5 var(--f-mono); letter-spacing:.14em;
+  text-transform:uppercase; color:var(--acid); background:var(--ink-2);
+  padding:11px 14px; border-bottom:var(--bd) solid var(--ink-3); white-space:nowrap; }
+.article__body .tbl td{ padding:11px 14px; border-bottom:1px dashed var(--ink-3); vertical-align:top; }
+.article__body .tbl tbody tr:last-child td{ border-bottom:0; }
+.article__body .tbl tbody tr:nth-child(even){ background:rgba(255,255,255,.025); }
+.article__body .tbl td code{ font:400 .88em/1.6 var(--f-mono); color:var(--acid);
+  background:rgba(215,246,38,.09); border:1px solid rgba(215,246,38,.28); padding:1px 5px; }
+.article__body .tbl td strong{ color:var(--paper); }
+
+/* 行内代码允许在任意位置断行（长函数名/命令在 390 宽下不再撑出横向滚动） */
+.article__body p code, .article__body li code, .article__body blockquote code,
+.article__body .tbl td code, .note code{ overflow-wrap:anywhere; word-break:break-word; }

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的） · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的） · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="造站日志">
+<meta property="article:tag" content="独立博客">
+<meta property="article:tag" content="CSS">
+<meta property="article:tag" content="字体">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的） · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的）","url":"https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/self-hosted-fonts-subset/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","CSS","字体"],"description":"四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2 MB 的源 TTF 到 2.1% 的子集，一次讲清可变字体、pyftsubset 参数、preload 与 document.fonts 实测。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 08 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 08 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.006</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-006</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>字体自托管：从 Google Fonts 到 5 个 woff2（<mark>306 KB</mark> 是怎么来的）</h1>
+        <p class="post-hero__lede">源文件 18.2 MB。迁移当天按页面字符裁出的 5 个 woff2 合计 306.1 KB；写完这 7 篇再跑一次，变成 375.3 KB——多出来的 69 KB 全是新文章里的汉字。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>造站日志 / <i>独立博客</i></b></div>
+          <div><span>读完需要</span><b>12 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--6"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">FNT</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01为什么自托管：三个理由和一个代价"><em>01</em>为什么自托管：三个理由和一个代价</a></li>
+          <li><a href="#02选型：四族五文件"><em>02</em>选型：四族五文件</a></li>
+          <li><a href="#03可变字体-vs-四个静态字重：一笔体积账"><em>03</em>可变字体 vs 四个静态字重：一笔体积账</a></li>
+          <li><a href="#04子集化脚本做了什么"><em>04</em>子集化脚本做了什么</a></li>
+          <li><a href="#05两次字符集：884-→-1145"><em>05</em>两次字符集：884 → 1145</a></li>
+          <li><a href="#06-font-face-与-preload：别让字体闪一下再换"><em>06</em>@font-face 与 preload：别让字体闪一下再换</a></li>
+          <li><a href="#07怎么证明它真的加载了：document-fonts-实测"><em>07</em>怎么证明它真的加载了：document.fonts 实测</a></li>
+          <li><a href="#08什么时候必须重跑：每次写完文章"><em>08</em>什么时候必须重跑：每次写完文章</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01为什么自托管：三个理由和一个代价"><span>01</span>为什么自托管：三个理由和一个代价</h2><p>这个站从第一天起就有一条规矩：<strong>页面打开时不能有第三方请求</strong>。字体是最大的诱惑——Google Fonts 一行 <code>&lt;link&gt;</code> 就能同时拿到四族字体，还能自动按字符集分片。但它会带来三个问题：</p>
+<ol>
+<li><strong>一个第三方请求就是一个依赖。</strong> 对方被墙、改域名、改接口，你的站点排版跟着变。访客在这边，排版文件在那边，中间隔着一条海底光缆。</li>
+<li><strong>隐私。</strong> 每次打开页面，浏览器都要连对方的服务器，把访客的 IP 交出去。值得吗？这是个人博客，不值得。</li>
+<li><strong>FOIT &#x2F; FOUT 不可控。</strong> 自托管才能把 <code>font-display</code> 和 <code>preload</code> 都握在自己手里。</li>
+</ol>
+<p>代价也很实在：<strong>字体文件得自己裁、自己放、自己签许可。</strong> 免费字体大多用 SIL OFL 1.1 许可，允许自托管与再分发，但要求附带许可文本。于是主题的 <code>assets/fonts/</code> 里除了 5 个 woff2，还并排放着 4 份 <code>OFL-*.txt</code>——字重 700 的 Space Mono 与字重 400 共用一份许可，所以是 4 份不是 5 份。</p>
+<h2 id="02选型：四族五文件"><span>02</span>选型：四族五文件</h2><p>站点只有四个字体角色，对应四族：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>字体</th>
+<th>字重文件</th>
+<th>许可</th>
+<th>用在</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>显示字</td>
+<td>Anton</td>
+<td>400 一个</td>
+<td>OFL 1.1</td>
+<td>巨幅标题、标语</td>
+</tr>
+<tr>
+<td>标题字</td>
+<td>Archivo Black</td>
+<td>400 一个</td>
+<td>OFL 1.1</td>
+<td>卡片标题、区块标题</td>
+</tr>
+<tr>
+<td>等宽字</td>
+<td>Space Mono</td>
+<td>400 + 700 两个</td>
+<td>OFL 1.1</td>
+<td>编号、代码、标签、读数值</td>
+</tr>
+<tr>
+<td>正文字</td>
+<td>Noto Sans SC</td>
+<td>可变字体 400–900 一个</td>
+<td>OFL 1.1</td>
+<td>全部中文正文与界面文案</td>
+</tr>
+</tbody></table></div>
+<p>为什么中文用可变字体，拉丁用静态字重？看体积就知道：中文若要 400 &#x2F; 500 &#x2F; 700 &#x2F; 900 四个字重，就是四个各自上 MB 的文件；而 Noto Sans SC 的可变字体把整个字重轴装进一个文件里，<code>@font-face</code> 一句 <code>font-weight: 400 900</code> 就能覆盖全部字重。拉丁字体常用字重只有一两个，静态文件几十 KB，没必要上可变。</p>
+<h2 id="03可变字体-vs-四个静态字重：一笔体积账"><span>03</span>可变字体 vs 四个静态字重：一笔体积账</h2><p>源字体全部下载到 <code>_build/fonts-src/</code>，不进版本库。它们的原始体积是这样：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>源文件</th>
+<th>角色</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NotoSansSC-VF.ttf</td>
+<td>中文正文（可变）</td>
+<td>17,772,300 B ≈ 17.8 MB</td>
+</tr>
+<tr>
+<td>Anton-Regular.ttf</td>
+<td>显示字</td>
+<td>170,812 B</td>
+</tr>
+<tr>
+<td>ArchivoBlack-Regular.ttf</td>
+<td>标题字</td>
+<td>90,988 B</td>
+</tr>
+<tr>
+<td>SpaceMono-Regular.ttf</td>
+<td>等宽正文</td>
+<td>98,232 B</td>
+</tr>
+<tr>
+<td>SpaceMono-Bold.ttf</td>
+<td>等宽粗体</td>
+<td>99,356 B</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td><strong>18.2 MB</strong></td>
+</tr>
+</tbody></table></div>
+<p>18.2 MB 的字体当然不能直接放进站点。中文常用字就有三千多个，一个完整汉字字形的轮廓数据动辄几百字节，全量中文字体天生就是 MB 级。解决办法不是压缩率，而是<strong>子集化</strong>：这个站一共用过多少个不同的汉字，就只保留多少个汉字的字形。</p>
+<h2 id="04子集化脚本做了什么"><span>04</span>子集化脚本做了什么</h2><div class="figure"><div class="figure__box"><img src="/hollow-fm/images/self-hosted-fonts-subset/fig-1.svg" alt="FIG.1 · 字体子集化流程：扫描生成页面 → 字符集 → CJK 与拉丁分流 → fontTools 子集化 → 五个 woff2；右侧是输出体积对比"></div><figcaption><b>FIG.1</b>字体子集化流程：扫描生成页面 → 字符集 → CJK 与拉丁分流 → fontTools 子集化 → 五个 woff2；右侧是输出体积对比</figcaption></div>
+<p>脚本是 <code>tools/subset-fonts.py</code>，依赖 <code>fontTools</code>（4.65.0）。它的全部工作可以拆成五步，启动时先打印本次扫到的字符数：</p>
+<div class="code"><div class="code__hd"><b>TEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>字符集：全部 884 个（CJK 767，拉丁/标点 117）
+noto-sans-sc-var.woff2      250.9 KB  (…s)  缺字 0
+anton-400.woff2              15.2 KB  (…s)  缺字 0
+archivo-black-400.woff2      12.3 KB  (…s)  缺字 0
+space-mono-400.woff2         13.8 KB  (…s)  缺字 0
+space-mono-700.woff2         13.9 KB  (…s)  缺字 0
+合计 306.1 KB</code></pre></div>
+
+<p><strong>第一步，扫页面取字符。</strong> 它扫的不是 <code>source/_posts/</code> 里的 Markdown，而是 <code>public/</code> 里<strong>生成好的 HTML</strong>，外加 <code>feed.xml</code>、主题的 <code>main.js</code> 和 <code>style.css</code>（CSS 先去注释）。原因在下一节。</p>
+<p><strong>第二步，补一份保底字符集。</strong> 所有可打印 ASCII（0x20–0x7E），加上脚本里手写的一串常用符号：<code>©°·×–—“”‘’›‹←→↗↓↑▶◆…、。《》「」【】（）</code>。这些符号有的来自模板装饰，有的来自 CSS 伪元素，提前补进去免得下次漏。</p>
+<p><strong>第三步，一分为二。</strong> 按码位 <code>ord(c) &lt; 0x2E80</code> 切成两组：CJK 字符与全角标点交给 Noto Sans SC；拉丁字母、数字、半角标点交给四个拉丁字体。这样拉丁字体不会因为多了一个中文字符而把整个文件撑大。</p>
+<p><strong>第四步，逐族子集化。</strong> 用 <code>fontTools.subset</code>，关键参数是：</p>
+<div class="code"><div class="code__hd"><b>PYTHON</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>opts = subset.Options()
+opts.flavor = <span class="string">&quot;woff2&quot;</span>          <span class="comment"># 直接输出 woff2</span>
+opts.layout_features = [<span class="string">&quot;*&quot;</span>]   <span class="comment"># 保留全部 OpenType 特性</span>
+opts.hinting = <span class="literal">True</span>            <span class="comment"># 保留微调，小字号更干净</span>
+opts.desubroutinize = <span class="literal">False</span>
+opts.name_ids = [<span class="string">&quot;*&quot;</span>]
+opts.name_languages = [<span class="string">&quot;*&quot;</span>]
+opts.notdef_outline = <span class="literal">True</span>     <span class="comment"># 缺字也有豆腐块可显示</span>
+opts.drop_tables += [<span class="string">&quot;DSIG&quot;</span>]</code></pre></div>
+
+<p><strong>第五步，报数并告警。</strong> 每个字体输出体积与耗时，并检查字符集里有没有源字体缺的字形（<code>缺字 0</code>）。如果有缺字，会直接把缺的字符打出来——这比在页面上看到一个豆腐块再回头查容易得多。</p>
+<div class="note note--warn">
+  <b>注意</b>
+  <p>这个 .py 文件一开始放在工程根目录的 <code>scripts/</code> 下，结果每次 <code>hexo generate</code> 都报 <code>ERROR Script load failed: scripts\subset-fonts.py</code>——Hexo 会把项目根 <code>scripts/</code> 里的所有文件当 JS 脚本加载。挪到 <code>tools/</code> 后就没这个报错了。</p>
+</div>
+
+<p>最终落到 <code>themes/hollow/source/assets/fonts/</code> 的五个文件，首轮（迁移当天，884 字符）实测是：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>字节</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>noto-sans-sc-var.woff2</td>
+<td>256,964</td>
+<td>正文 400–900（可变）</td>
+</tr>
+<tr>
+<td>anton-400.woff2</td>
+<td>15,528</td>
+<td>显示字</td>
+</tr>
+<tr>
+<td>archivo-black-400.woff2</td>
+<td>12,612</td>
+<td>标题字</td>
+</tr>
+<tr>
+<td>space-mono-400.woff2</td>
+<td>14,136</td>
+<td>等宽正文</td>
+</tr>
+<tr>
+<td>space-mono-700.woff2</td>
+<td>14,232</td>
+<td>等宽粗体</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>313,472 B &#x3D; 306.1 KB</strong></td>
+<td>占源字体 18.2 MB 的 1.7%</td>
+</tr>
+</tbody></table></div>
+<p>写出这个系列 7 篇之后重跑，五个文件都长了一点，对照如下：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>首轮（884 字符）</th>
+<th>重跑（1145 字符）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>noto-sans-sc-var.woff2</td>
+<td>256,964</td>
+<td>327,540</td>
+</tr>
+<tr>
+<td>anton-400.woff2</td>
+<td>15,528</td>
+<td>15,592</td>
+</tr>
+<tr>
+<td>archivo-black-400.woff2</td>
+<td>12,612</td>
+<td>12,624</td>
+</tr>
+<tr>
+<td>space-mono-400.woff2</td>
+<td>14,136</td>
+<td>14,264</td>
+</tr>
+<tr>
+<td>space-mono-700.woff2</td>
+<td>14,232</td>
+<td>14,328</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>313,472 B（306.1 KB）</strong></td>
+<td><strong>384,348 B（375.3 KB）</strong></td>
+</tr>
+</tbody></table></div>
+<p>多出来的 70,876 字节（69.2 KB）来自新增的 261 个字符（CJK +255，拉丁与标点 +6），仍然是源字体的 2.1%。这也是为什么标题里的 306 KB 只是起点——字符集是活的，字体会跟着文章一起长。</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/self-hosted-fonts-subset/font-specimen.webp" alt="FIG.2 · 字体样张：四族字体各自一段示例，底部是五个 woff2 的字节数与许可对照"></div><figcaption><b>FIG.2</b>字体样张：四族字体各自一段示例，底部是五个 woff2 的字节数与许可对照</figcaption></div>
+<h2 id="05两次字符集：884-→-1145"><span>05</span>两次字符集：884 → 1145</h2><p>首轮扫出来 884 个不同字符（CJK 767、拉丁与标点 117）。写出《造站日志》这 7 篇后再扫一次，变成 1145 个（CJK 1022、拉丁与标点 123）——平均每多一篇三千字的文章，就多出三十多个站里从未出现过的汉字。这部分增量几乎是线性的，也解释了为什么子集化脚本不能「跑一次就完事」。</p>
+<p>一个容易被忽略的点：<strong>为什么要扫 <code>public/</code> 而不是 <code>source/</code>？</strong> 因为页面上出现的中文不只在文章里。模板里的「归档」「标签」「读完全文」、导航的无障碍文字 <code>aria-label</code>、页脚的四栏说明，这些字也会被渲染出来、也需要字形。只扫 Markdown 的话，文章里没有的界面汉字就会变成豆腐块——而且它只在某些页面出现，很容易漏测。</p>
+<div class="note">
+  <b>提醒</b>
+  <p>子集化的代价是「新字会出现豆腐块」。所以脚本必须成为发布流程的一环：每次写完新文章、跑完 generate，都要重跑脚本再 generate 一次，否则新文章里的生僻字（比如某个游戏名里的字）就不在 woff2 里。</p>
+</div>
+
+<h2 id="06-font-face-与-preload：别让字体闪一下再换"><span>06</span>@font-face 与 preload：别让字体闪一下再换</h2><p><code>fonts.css</code> 只有 5 条 <code>@font-face</code>，但每条都有两个关键属性：</p>
+<div class="code"><div class="code__hd"><b>CSS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">@font-face</span>&#123;
+  <span class="attribute">font-family</span>:<span class="string">&quot;Noto Sans SC&quot;</span>;
+  <span class="attribute">font-style</span>:normal;
+  <span class="attribute">font-weight</span>:<span class="number">400</span> <span class="number">900</span>;              <span class="comment">/* 可变字体：一个字重区间 */</span>
+  <span class="attribute">font-display</span>:swap;                <span class="comment">/* 先用系统字体显示，字体到了再换 */</span>
+  <span class="attribute">src</span>:<span class="built_in">url</span>(<span class="string">&quot;fonts/noto-sans-sc-var.woff2&quot;</span>) <span class="built_in">format</span>(<span class="string">&quot;woff2&quot;</span>);
+&#125;</code></pre></div>
+
+<p><code>font-display: swap</code> 是为了避免 FOIT（字体加载时文字一片空白）。代价是 FOUT——文字先用系统字体出现，再换成 Noto。对内容优先的博客来说，能立刻读到字比字形一致重要。</p>
+<p><code>&lt;head&gt;</code> 里只 preload 最大的那一个：Noto Sans SC 可变字体首轮 251 KB、重跑后 320 KB，占全部字体体积的八成半；拉丁四个文件重跑后加起来也才 56 KB，没必要占 preload 通道：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;link rel=&quot;preload&quot; href=&quot;&lt;%= url_for(&#x27;/assets/fonts/noto-sans-sc-var.woff2&#x27;) %&gt;&quot;
+      as=&quot;font&quot; type=&quot;font/woff2&quot; crossorigin&gt;</code></pre></div>
+
+<p>两个细节在第 3 篇说过，这里只重复结论：href 走 <code>url_for</code> 带上 <code>/hollow-fm/</code> 前缀；<code>crossorigin</code> 不能省，否则这次 preload 会作废。</p>
+<h2 id="07怎么证明它真的加载了：document-fonts-实测"><span>07</span>怎么证明它真的加载了：document.fonts 实测</h2><p>「字体在目录里」不等于「浏览器用了它」。证明的办法只有一种：在真实浏览器里问一句。新建一个样张页，加载的是站点自己的 <code>fonts.css</code>，然后跑一段 JS：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">await</span> <span class="variable language_">document</span>.<span class="property">fonts</span>.<span class="property">ready</span>;
+[ <span class="string">&#x27;400 16px &quot;Anton&quot;&#x27;</span>, <span class="string">&#x27;400 16px &quot;Archivo Black&quot;&#x27;</span>,
+  <span class="string">&#x27;400 16px &quot;Space Mono&quot;&#x27;</span>, <span class="string">&#x27;700 16px &quot;Space Mono&quot;&#x27;</span>,
+  <span class="string">&#x27;400 16px &quot;Noto Sans SC&quot;&#x27;</span>, <span class="string">&#x27;900 16px &quot;Noto Sans SC&quot;&#x27;</span> ]
+  .<span class="title function_">forEach</span>(<span class="function"><span class="params">f</span> =&gt;</span> <span class="variable language_">document</span>.<span class="property">fonts</span>.<span class="title function_">load</span>(f, <span class="string">&#x27;空洞电台&#x27;</span>));
+<span class="keyword">await</span> <span class="variable language_">document</span>.<span class="property">fonts</span>.<span class="property">ready</span>;
+<span class="title class_">Array</span>.<span class="title function_">from</span>(<span class="variable language_">document</span>.<span class="property">fonts</span>).<span class="title function_">map</span>(<span class="function"><span class="params">f</span> =&gt;</span> [f.<span class="property">family</span>, f.<span class="property">weight</span>, f.<span class="property">status</span>]);</code></pre></div>
+
+<p>结果：<code>document.fonts</code> 里正好 5 个 FontFace 条目，全部 <code>loaded</code>；<code>document.fonts.check()</code> 按字重查询全部 <code>true</code>；页面底部汇总显示 PASS。</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/self-hosted-fonts-subset/font-loaded.webp" alt="FIG.3 · document.fonts 实测：5 个 FontFace 条目全为 loaded，check() 全 true，汇总 PASS"></div><figcaption><b>FIG.3</b>document.fonts 实测：5 个 FontFace 条目全为 loaded，check() 全 true，汇总 PASS</figcaption></div>
+<p>同样的指标在站点验收里也会看：线上 7 个路由，每个页面的「字体」列都是 5&#x2F;5。加载量也对得上：首轮上线时 <code>noto-sans-sc-var.woff2</code> 线上返回 256,964 字节，和本地文件一字不差。</p>
+<div class="note note--warn">
+  <b>注意</b>
+  <p>用 file:// 直接打开页面做这个测试，会看到 preload 报 CORS 错误、document.fonts 状态不对——那是 file:// 的安全模型，不是站点出问题。所有字体测试一律通过本地或线上 HTTP 跑。</p>
+</div>
+
+<h2 id="08什么时候必须重跑：每次写完文章"><span>08</span>什么时候必须重跑：每次写完文章</h2><p>到这一步，字体这件事就只剩一条日常纪律。发布一篇新文章前：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="built_in">cd</span> hollow-fm
+./deploy.sh --fonts <span class="string">&quot;post: 写完第 N 篇&quot;</span></code></pre></div>
+
+<p><code>--fonts</code> 参数会让脚本按下面的顺序走一遍：generate → 跑 <code>tools/subset-fonts.py</code> → 删 <code>db.json</code> → 再 generate 一次 → 核验 → 推送。第二次 generate 是必须的：第一次 generate 产出的页面里，新文章的字还没进 woff2；子集更新后要重新生成，新文章的汉字才会在字体里找得到字形。</p>
+<p>推出这 7 篇时已经触发过一次 <code>--fonts</code>：字符集从 884 涨到 1145，五个 woff2 从 306.1 KB 涨到 375.3 KB。以后每写完一篇新文章，同样要跑一次。如果忘了这一步，症状很具体：某篇文章里突然出现一两个方框豆腐块。</p>
+<p>最后给一句选型建议：如果你的站点是中文的，<strong>子集化不是可选项</strong>。全量中文字体的体积会让首屏加载多出几秒，而子集化之后 251 KB 的可变字体能从 400 到 900 覆盖全部粗细——这个交换在个人博客上几乎是免费的，代价只是记住在每个文章写完后的那一条命令。</p>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/">独立博客</a>
+
+              <a class="chip" href="/hollow-fm/tags/CSS/">CSS</a>
+
+              <a class="chip" href="/hollow-fm/tags/%E5%AD%97%E4%BD%93/">字体</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/html-to-markdown-sticker-blocks/"><span>上一篇</span><b>把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/one-command-deploy-github-pages/"><span>下一篇</span><b>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · 独立博客 / CSS</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo CSS" href="/hollow-fm/2026/12/html-to-markdown-sticker-blocks/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--5"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">MDX</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.005</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>13 min</span></span>
+    <h3>把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮</h3>
+    <p>正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/launch-checklist-and-retro/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.008</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>上线检查清单与复盘：这次迁移踩过的 7 个坑</h3>
+    <p>七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo +…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/one-command-deploy-github-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DEP</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.007</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</h3>
+    <p>从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 p…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>

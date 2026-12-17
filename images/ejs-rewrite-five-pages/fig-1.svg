@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="模板层级与数据流：layout.ejs 包含 head、nav、foot 三个公共部件，body 由七种页面模板填充；右侧是 site.posts 经 helper 排序、组装成卡片对象再喂给模板">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .bx { fill: #23232E; }
+    .bx2 { fill: #17171F; stroke: #D7F626; stroke-width: 1.2; }
+    .ar { stroke: #D7F626; stroke-width: 2; }
+    .ah { fill: #D7F626; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .ph { font-size: 10.5px; fill: #D7F626; }
+    .tr { font-size: 10.5px; fill: #EDE9DA; }
+    .tr2 { font-size: 10.5px; fill: #9C9AAE; }
+    .cap { font-size: 10.5px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 01 / TEMPLATE TREE + DATA FLOW</text>
+  <text class="t h1" x="22" y="43">一个 layout、八种页面、一组 helper</text>
+  <text class="t sub" x="22" y="62">模板只管排版；篇数、标签、天数、目录都由 scripts/ 算出来</text>
+
+  <!-- LEFT: tree -->
+  <rect class="pn" x="20" y="76" width="330" height="230"/>
+  <rect class="hd" x="20" y="76" width="330" height="24"/>
+  <text class="t m ph" x="31" y="92">themes/hollow/layout/</text>
+
+  <text class="t m tr" x="31" y="119">layout.ejs</text>
+  <text class="t m tr2" x="31" y="138">├─ partials/head.ejs     meta · canonical · JSON-LD</text>
+  <text class="t m tr2" x="31" y="156">├─ partials/nav.ejs      aria-current 由路由决定</text>
+  <text class="t m tr" x="31" y="174">├─ &lt;%- body %&gt;            每页只换这一块</text>
+  <text class="t m tr" x="31" y="192">│   ├─ index.ejs          首页：hero + 筛选 + 卡片</text>
+  <text class="t m tr" x="31" y="210">│   ├─ archive.ejs        归档：按年 / 月分组</text>
+  <text class="t m tr" x="31" y="228">│   ├─ tags tag category 标签 / 栏目列表</text>
+  <text class="t m tr" x="31" y="246">│   ├─ about.ejs          身份卡 + 时间线</text>
+  <text class="t m tr" x="31" y="264">│   ├─ post.ejs           TOC + 正文 + 修订记录</text>
+  <text class="t m tr" x="31" y="282">│   └─ 404.ejs            信号丢失</text>
+  <text class="t m tr2" x="31" y="300">└─ partials/foot.ejs     页脚四栏 / 滚动条带</text>
+
+  <!-- RIGHT: data flow -->
+  <rect class="bx" x="366" y="88" width="294" height="34"/>
+  <text class="t m tr" x="378" y="109">site.posts / site.tags（集合）</text>
+  <line class="ar" x1="384" y1="122" x2="384" y2="137"/>
+  <polygon class="ah" points="380,136 388,136 384,142"/>
+
+  <rect class="bx2" x="366" y="144" width="294" height="34"/>
+  <text class="t m tr" x="378" y="165">hollow_posts()  先 toArray() 再排序</text>
+  <line class="ar" x1="384" y1="178" x2="384" y2="193"/>
+  <polygon class="ah" points="380,192 388,192 384,198"/>
+
+  <rect class="bx2" x="366" y="200" width="294" height="34"/>
+  <text class="t m tr" x="378" y="221">hollow_card(post)  取出展示字段</text>
+  <line class="ar" x1="384" y1="234" x2="384" y2="249"/>
+  <polygon class="ah" points="380,248 388,248 384,254"/>
+
+  <rect class="bx" x="366" y="256" width="294" height="34"/>
+  <text class="t m tr" x="378" y="277">模板循环：no · art · glyph · excerpt</text>
+
+  <text class="t m cap" x="22" y="328">口径：同分项加第二排序键（path / 名称），保证二次 generate 的 diff = 0</text>
+</svg>

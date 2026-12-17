@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>子路径部署的坑：/hollow-fm/ 下的资源、字体与链接 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="GitHub Pages 项目页没有自己的根目录，站点挂在 /hollow-fm/ 下。一条 root 配置牵出 url_for、full_url_for、字体 preload、canonical、404 五件事——以及唯一会让线上静默 404 的那种写法。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/subpath-deploy-traps/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="子路径部署的坑：/hollow-fm/ 下的资源、字体与链接 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="GitHub Pages 项目页没有自己的根目录，站点挂在 /hollow-fm/ 下。一条 root 配置牵出 url_for、full_url_for、字体 preload、canonical、404 五件事——以及唯一会让线上静默 404 的那种写法。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/subpath-deploy-traps/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="造站日志">
+<meta property="article:tag" content="独立博客">
+<meta property="article:tag" content="GitHub Pages">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="子路径部署的坑：/hollow-fm/ 下的资源、字体与链接 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="GitHub Pages 项目页没有自己的根目录，站点挂在 /hollow-fm/ 下。一条 root 配置牵出 url_for、full_url_for、字体 preload、canonical、404 五件事——以及唯一会让线上静默 404 的那种写法。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"子路径部署的坑：/hollow-fm/ 下的资源、字体与链接","url":"https://molunanli.github.io/hollow-fm/2026/12/subpath-deploy-traps/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/subpath-deploy-traps/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","GitHub Pages"],"description":"GitHub Pages 项目页没有自己的根目录，站点挂在 /hollow-fm/ 下。一条 root 配置牵出 url_for、full_url_for、字体 preload、canonical、404 五件事——以及唯一会让线上静默 404 的那种写法。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 08 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 08 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.004</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-004</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>子路径部署的坑：<mark>/hollow-fm/</mark> 下的资源、字体与链接</h1>
+        <p class="post-hero__lede">项目页没有自己的根目录。站点挂在 /hollow-fm/ 下，于是每一处 href、每一次字体 preload、每一条 canonical 地址，都得自己把前缀带上。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>造站日志 / <i>独立博客</i></b></div>
+          <div><span>读完需要</span><b>11 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--4"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">URL</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01项目页没有根目录"><em>01</em>项目页没有根目录</a></li>
+          <li><a href="#02三个出海口，各有各的用法"><em>02</em>三个出海口，各有各的用法</a></li>
+          <li><a href="#03唯一会漏网的：手写链接"><em>03</em>唯一会漏网的：手写链接</a></li>
+          <li><a href="#04字体：preload-要拼前缀，fonts-css-里反而不用"><em>04</em>字体：preload 要拼前缀，fonts.css 里反而不用</a></li>
+          <li><a href="#05canonical、og、json-ld、feed-四件套"><em>05</em>canonical、OG、JSON-LD、feed 四件套</a></li>
+          <li><a href="#06自定义-404：在子路径下也能工作"><em>06</em>自定义 404：在子路径下也能工作</a></li>
+          <li><a href="#07验收：七个路由和三项指标"><em>07</em>验收：七个路由和三项指标</a></li>
+          <li><a href="#08换域名时，改几行"><em>08</em>换域名时，改几行</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01项目页没有根目录"><span>01</span>项目页没有根目录</h2><p>GitHub Pages 有两种站点。一种是用户主页仓库 <code>molunanli.github.io</code>，地址是 <code>https://molunanli.github.io/</code>，它有根。另一种是普通仓库开的项目页，地址是 <code>https://&lt;用户名&gt;.github.io/&lt;仓库名&gt;/</code>——我们的 <code>molunanli/hollow-fm</code> 就是这种，站点实际挂在 <code>/hollow-fm/</code> 下面。</p>
+<p>这个事实一句话就能说完，但它推翻了源站时期的一个隐含前提：源站里所有资源路径都写成 <code>/assets/style.css</code>、<code>/index.html</code>、<code>/post.html</code>，因为它们以为自己站在根上。挂到项目页之后，<code>/assets/style.css</code> 指向的是 <code>molunanli.github.io/assets/style.css</code>——域名根下根本没有这个东西。</p>
+<p>配置里对应的两行就是全部答案：</p>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="attr">url:</span> <span class="string">https://molunanli.github.io/hollow-fm/</span>
+<span class="attr">root:</span> <span class="string">/hollow-fm/</span></code></pre></div>
+
+<p><code>url</code> 末尾的斜杠不能丢；<code>root</code> 是站点在域名里的落脚点。这两个值一改，模板里所有通过 Hexo helper 生成的地址都会跟着变——前提是模板里没有手写的路径。</p>
+<h2 id="02三个出海口，各有各的用法"><span>02</span>三个出海口，各有各的用法</h2><div class="figure"><div class="figure__box"><img src="/hollow-fm/images/subpath-deploy-traps/fig-1.svg" alt="FIG.1 · URL 映射对比：手写根路径落到域名根返回 404；url_for 拼上前缀返回 200；底部三枚口径牌对应 url_for、full_url_for 与禁止手写"></div><figcaption><b>FIG.1</b>URL 映射对比：手写根路径落到域名根返回 404；url_for 拼上前缀返回 200；底部三枚口径牌对应 url_for、full_url_for 与禁止手写</figcaption></div>
+<p>Hexo 给模板的地址工具其实就几个，职责分得很清楚：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>用在哪</th>
+<th>用什么</th>
+<th>输出长什么样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>站内链接、脚本、样式、图片、preload</td>
+<td><code>url_for(&#39;/archives/&#39;)</code></td>
+<td><code>/hollow-fm/archives/</code></td>
+</tr>
+<tr>
+<td>canonical、<code>og:url</code>、JSON-LD、feed 链接</td>
+<td><code>full_url_for(page.path)</code></td>
+<td><code>https://molunanli.github.io/hollow-fm/…</code></td>
+</tr>
+<tr>
+<td><code>fonts.css</code> 里的 <code>@font-face</code></td>
+<td>相对路径 <code>url(&quot;fonts/xxx.woff2&quot;)</code></td>
+<td>相对 css 自己所在的 <code>/assets/</code> 解析</td>
+</tr>
+<tr>
+<td>Markdown 里的图片</td>
+<td><code>![…](images/xxx.svg)</code></td>
+<td>marked 自动补前缀 → <code>/hollow-fm/images/xxx.svg</code></td>
+</tr>
+</tbody></table></div>
+<p><code>url_for</code> 负责「站内相对地址」，<code>full_url_for</code> 负责「要写进 meta 里、能被别人抓走的绝对地址」。这两个混用的后果不同：canonical 写成相对路径，搜索引擎会当成无效；站内链接写成绝对地址，换域名就要全站替换。</p>
+<h2 id="03唯一会漏网的：手写链接"><span>03</span>唯一会漏网的：手写链接</h2><p>为什么说「唯一」？因为其它路径都有工具兜着：</p>
+<ul>
+<li>模板里的链接，只要都过 <code>url_for</code>，就不会错；</li>
+<li>头像、样式、脚本，走 <code>url_for</code> 或主题资产目录；</li>
+<li>Markdown 正文里的图片，<code>hexo-renderer-marked</code> 的 <code>prependRoot: true</code> 会把它补成 <code>/hollow-fm/images/…</code>——实测生成结果是 <code>&lt;img src=&quot;/hollow-fm/images/handwritten-static-site-audit/fig-1.svg&quot;&gt;</code>，不用写前缀；</li>
+<li>只有一种东西没人管：<strong>直接在模板或 Markdown 里手写的 <code>href="/xxx"</code></strong>。</li>
+</ul>
+<p>它在本地看起来完全正常——因为本地预览时你很可能直接挂在 <code>127.0.0.1:4000/</code> 的根上，或者本地服务器顺手把 <code>/xxx</code> 也映射到了 <code>public/</code>。一上线就 404，而且报错是浏览器层面的，服务端日志里什么都没有。</p>
+<p>所以验收不能靠肉眼，用一条正则把产物里所有「以斜杠开头的链接和资源」抽出来：</p>
+<p>最初是一行 grep：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>grep -rhoE <span class="string">&#x27;(href|src)=&quot;/[^&quot;]*&quot;&#x27;</span> public --include=*.html \
+  | grep -vE <span class="string">&#x27;&quot;(/hollow-fm/|//|/data:)&#x27;</span> | <span class="built_in">sort</span> -u</code></pre></div>
+
+<p>输出为空才算过。写完这个系列之后它翻过一次车：文章里讲「别怎么写」的行内代码 <code>href=&quot;/xxx&quot;</code> 被它当成了真链接，部署脚本直接拒绝推送。修正办法是先把 <code>&lt;pre&gt;</code> 与 <code>&lt;code&gt;</code> 里的文本剥掉再扫，顺手收成一个小脚本：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>node tools/check-links.js     <span class="comment"># ok: 站内链接全部带 /hollow-fm/ 前缀</span></code></pre></div>
+
+<p>这两行现在是 <code>deploy.sh</code> 第 4 步的守门员——不合规就 <code>exit 1</code>，不推送。</p>
+<div class="note note--warn">
+  <b>注意</b>
+  <p>正则里的排除项三个都不能少：<code>/hollow-fm/</code> 是合法前缀；<code>//</code> 是协议相对地址（外链）；<code>/data:</code> 开头的不是链接，是本页内嵌的 data URL（比如 favicon）。漏掉任何一个都会误报。</p>
+</div>
+
+<h2 id="04字体：preload-要拼前缀，fonts-css-里反而不用"><span>04</span>字体：preload 要拼前缀，fonts.css 里反而不用</h2><p>字体是最容易在子路径下翻车的一类资源，因为它有两套互相独立的引用：<code>@font-face</code> 的 <code>src</code>，和 <code>&lt;head&gt;</code> 里的 <code>&lt;link rel=&quot;preload&quot;&gt;</code>。</p>
+<p><code>@font-face</code> 在 <code>fonts.css</code> 里，<code>fonts.css</code> 自己在 <code>/hollow-fm/assets/fonts.css</code>，字体在 <code>/hollow-fm/assets/fonts/xxx.woff2</code>。所以相对写法 <code>url(&quot;fonts/noto-sans-sc-var.woff2&quot;)</code> 是相对样式表解析的，天然正确，不需要改：</p>
+<div class="code"><div class="code__hd"><b>CSS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">@font-face</span>&#123; <span class="attribute">font-family</span>:<span class="string">&quot;Noto Sans SC&quot;</span>; <span class="attribute">font-style</span>:normal; <span class="attribute">font-weight</span>:<span class="number">400</span> <span class="number">900</span>;
+  <span class="attribute">font-display</span>:swap; <span class="attribute">src</span>:<span class="built_in">url</span>(<span class="string">&quot;fonts/noto-sans-sc-var.woff2&quot;</span>) <span class="built_in">format</span>(<span class="string">&quot;woff2&quot;</span>); &#125;</code></pre></div>
+
+<p>但 <code>&lt;link rel=&quot;preload&quot;&gt;</code> 写在 <code>head.ejs</code> 里，它的 href 是页面级相对地址，必须显式走 <code>url_for</code>：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;link rel=&quot;preload&quot; href=&quot;&lt;%= url_for(&#x27;/assets/fonts/noto-sans-sc-var.woff2&#x27;) %&gt;&quot;
+      as=&quot;font&quot; type=&quot;font/woff2&quot; crossorigin&gt;</code></pre></div>
+
+<p><code>crossorigin</code> 不能省，否则浏览器会把 preload 和 @font-face 的请求当成两个不同的 CORS 模式，等于白预加载一次。</p>
+<p>还有一个只会在本地出现的问题：如果你直接用 <code>file://</code> 打开生成的 HTML，preload 会报跨域错误，字体也可能加载失败。这不是站点的问题，是 <code>file://</code> 的安全模型。<strong>预览一律走 HTTP</strong>，本地起个静态服务器就行：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>npx hexo server          <span class="comment"># http://localhost:4000/  预览用（但发布前必须停掉）</span>
+<span class="comment"># 或直接对 public/ 起一个带 /hollow-fm/ 前缀的静态服务器（验收脚本里用的就是这种）</span></code></pre></div>
+
+<h2 id="05canonical、og、json-ld、feed-四件套"><span>05</span>canonical、OG、JSON-LD、feed 四件套</h2><p>这四样是「给机器看的地址」，全部要绝对地址，全部从 <code>config.url</code> 派生。<code>head.ejs</code> 的做法是先按页面类型确定一套值，再统一输出：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>页面类型</th>
+<th><code>&lt;title&gt;</code></th>
+<th>JSON-LD <code>@type</code></th>
+<th>canonical</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首页</td>
+<td>站点标题 — 副标题</td>
+<td>WebSite</td>
+<td><code>full_url_for(&#39;/&#39;)</code></td>
+</tr>
+<tr>
+<td>归档 &#x2F; 标签 &#x2F; 栏目</td>
+<td>页名 · 站点标题</td>
+<td>CollectionPage</td>
+<td>当前页地址</td>
+</tr>
+<tr>
+<td>关于</td>
+<td>关于 · 站点标题</td>
+<td>AboutPage</td>
+<td><code>/about/</code></td>
+</tr>
+<tr>
+<td>文章</td>
+<td>文章标题 · 站点标题</td>
+<td>BlogPosting（含 datePublished &#x2F; dateModified）</td>
+<td>文章地址</td>
+</tr>
+<tr>
+<td>404</td>
+<td>404 · 站点标题</td>
+<td>不输出</td>
+<td>不输出</td>
+</tr>
+</tbody></table></div>
+<p>验证办法是生成后在产物里搜源站域名，计数必须为 0：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>grep -rl <span class="string">&#x27;hollow\.fm/&#x27;</span> public | grep -v <span class="string">&#x27;feed.xml&#x27;</span> | <span class="built_in">wc</span> -l    <span class="comment"># 期望 0</span></code></pre></div>
+
+<p><code>feed.xml</code> 是例外：它是 <code>hexo-generator-feed</code> 按 <code>config.url</code> 生成的，里面出现的 <code>hollow-fm</code> 是正常地址。首个版本生成出来 12.9 KB，声明 <code>rss2</code>，<code>&lt;link&gt;</code> 指向 <code>https://molunanli.github.io/hollow-fm/</code>。</p>
+<h2 id="06自定义-404：在子路径下也能工作"><span>06</span>自定义 404：在子路径下也能工作</h2><p>GitHub Pages 对项目页的约定是：找不到的路径，返回仓库根目录的 <code>404.html</code>。所以只要生成一个 <code>public/404.html</code> 就行。写法是一个带 <code>permalink</code> 的页面：</p>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="comment"># source/404.md</span>
+<span class="attr">layout:</span> <span class="number">404</span>
+<span class="attr">permalink:</span> <span class="number">404.</span><span class="string">html</span></code></pre></div>
+
+<p><code>404.ejs</code> 把源站那页「信号丢失」搬了过来，只改了一句文案：原来的链接指向 <code>post.html</code>，现在说明「旧站的 <code>*.html</code> 已经换成 Hexo 的地址」。它不输出 JSON-LD，也不参与列表。实测访问 <code>https://molunanli.github.io/hollow-fm/no-such-page/</code>，HTTP 状态码是 404，但页面正确渲染了 404 模板：</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/subpath-deploy-traps/new-404.webp" alt="FIG.2 · 子路径下的 404：状态码 404，但排版、导航、按钮都正常，文案说明了旧地址的变化"></div><figcaption><b>FIG.2</b>子路径下的 404：状态码 404，但排版、导航、按钮都正常，文案说明了旧地址的变化</figcaption></div>
+<h2 id="07验收：七个路由和三项指标"><span>07</span>验收：七个路由和三项指标</h2><p>上线后第一次核验跑了七个路由，记录被存成了一张表：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>路由</th>
+<th>HTTP</th>
+<th><code>&lt;title&gt;</code></th>
+<th>字体</th>
+<th>1440 溢出</th>
+<th>390 溢出</th>
+<th>控制台</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/</code></td>
+<td>200</td>
+<td>空洞电台 HOLLOW FM — 在混沌信号里，找到清晰的那一条</td>
+<td>5&#x2F;5</td>
+<td>无</td>
+<td>无</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>/archives/</code></td>
+<td>200</td>
+<td>归档 · 空洞电台 HOLLOW FM</td>
+<td>5&#x2F;5</td>
+<td>无</td>
+<td>无</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>/tags/</code></td>
+<td>200</td>
+<td>标签 · 空洞电台 HOLLOW FM</td>
+<td>5&#x2F;5</td>
+<td>无</td>
+<td>无</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>/tags/设计/</code></td>
+<td>200</td>
+<td>标签：设计 · 空洞电台 HOLLOW FM</td>
+<td>5&#x2F;5</td>
+<td>无</td>
+<td>无</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>/about/</code></td>
+<td>200</td>
+<td>关于 · 空洞电台 HOLLOW FM</td>
+<td>5&#x2F;5</td>
+<td>无</td>
+<td>无</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>/2026/09/sticker-system/</code></td>
+<td>200</td>
+<td>我在空洞里造了一套贴纸系统 · 空洞电台 HOLLOW FM</td>
+<td>5&#x2F;5</td>
+<td>无</td>
+<td>无</td>
+<td>0 错误</td>
+</tr>
+<tr>
+<td><code>/no-such-page/</code></td>
+<td>404</td>
+<td>404 · 空洞电台 HOLLOW FM</td>
+<td>5&#x2F;5</td>
+<td>无</td>
+<td>无</td>
+<td>仅自身 404</td>
+</tr>
+</tbody></table></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/subpath-deploy-traps/new-tagpage.webp" alt="FIG.3 · 中文标签页：/hollow-fm/tags/设计/ 正常返回 200，标签墙里的链接都带前缀"></div><figcaption><b>FIG.3</b>中文标签页：/hollow-fm/tags/设计/ 正常返回 200，标签墙里的链接都带前缀</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/subpath-deploy-traps/verify-report.webp" alt="FIG.4 · 线上核验报告：7 个路由、字体 5/5、两档视口无溢出、0 控制台错误；底部是对 feed、样式、脚本、字体的单独复核"></div><figcaption><b>FIG.4</b>线上核验报告：7 个路由、字体 5/5、两档视口无溢出、0 控制台错误；底部是对 feed、样式、脚本、字体的单独复核</figcaption></div>
+<p>三项指标的实测值：<code>feed.xml</code> 200（rss2）、<code>style.css</code> 与 <code>main.js</code> 200、<code>noto-sans-sc-var.woff2</code> 200 且体积 256,964 B——和主题目录里的文件逐字节一致。最后一个 404 路由的控制台里有一条「Failed to load resource 404」，是文档本身返回 404 的必然记录，不是页面错误。</p>
+<h2 id="08换域名时，改几行"><span>08</span>换域名时，改几行</h2><p>做完上面这些，换域名的成本就剩两行：</p>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="attr">url:</span> <span class="string">https://hollow.fm/</span>
+<span class="attr">root:</span> <span class="string">/</span></code></pre></div>
+
+<p>模板不用改，因为没有一个地址是手写的；<code>deploy.sh</code> 里的 <code>SITE_URL</code> 和 <code>ROOT_PREFIX</code> 两个变量同步改掉即可。对比前一个博客 <code>my-blog</code>：当时为了省事，站内链接直接写成绝对地址（全站 126 处 <code>https://molunanli.github.io/Blog/...</code>），好处是永远不会受 <code>root</code> 影响，坏处是换域名要全量替换一次，漏一处就是死链。</p>
+<p>两种写法都能用，差别在「以后想改什么」：想让换域名便宜，就全部走 <code>url_for</code>；想让链接在任何嵌套层级都不出意外，就用 <code>full_url_for</code> 写死绝对地址。这次选了前者，代价是必须守住「不手写链接」这条纪律——而守住它的方式，不是记性，是部署脚本里那条正则。</p>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/">独立博客</a>
+
+              <a class="chip" href="/hollow-fm/tags/GitHub-Pages/">GitHub Pages</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/ejs-rewrite-five-pages/"><span>上一篇</span><b>用 EJS 重写 5 个页面：从写死的 HTML 到数据驱动的模板</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/html-to-markdown-sticker-blocks/"><span>下一篇</span><b>把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · 独立博客 / GitHub Pages</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/launch-checklist-and-retro/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.008</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>上线检查清单与复盘：这次迁移踩过的 7 个坑</h3>
+    <p>七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo +…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/one-command-deploy-github-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DEP</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.007</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</h3>
+    <p>从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 p…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 CSS 字体" href="/hollow-fm/2026/12/self-hosted-fonts-subset/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--6"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">FNT</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.006</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的）</h3>
+    <p>四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">CSS</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>

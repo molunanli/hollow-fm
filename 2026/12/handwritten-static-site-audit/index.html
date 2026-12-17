@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把一套手写静态站拆开看：5 个页面、1 份 CSS 与 0 张图片 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="一页一页盘点空洞电台的桌面版：5 个 HTML、1 份 61.9 KB 的 CSS、0 张图片、43 条归档里只有 1 篇真文——这几个数字基本决定了迁移的每一件事怎么做。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/handwritten-static-site-audit/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="把一套手写静态站拆开看：5 个页面、1 份 CSS 与 0 张图片 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="一页一页盘点空洞电台的桌面版：5 个 HTML、1 份 61.9 KB 的 CSS、0 张图片、43 条归档里只有 1 篇真文——这几个数字基本决定了迁移的每一件事怎么做。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/handwritten-static-site-audit/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="造站日志">
+<meta property="article:tag" content="独立博客">
+<meta property="article:tag" content="Hexo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="把一套手写静态站拆开看：5 个页面、1 份 CSS 与 0 张图片 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="一页一页盘点空洞电台的桌面版：5 个 HTML、1 份 61.9 KB 的 CSS、0 张图片、43 条归档里只有 1 篇真文——这几个数字基本决定了迁移的每一件事怎么做。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"把一套手写静态站拆开看：5 个页面、1 份 CSS 与 0 张图片","url":"https://molunanli.github.io/hollow-fm/2026/12/handwritten-static-site-audit/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/handwritten-static-site-audit/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","Hexo"],"description":"一页一页盘点空洞电台的桌面版：5 个 HTML、1 份 61.9 KB 的 CSS、0 张图片、43 条归档里只有 1 篇真文——这几个数字基本决定了迁移的每一件事怎么做。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 08 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 08 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.002</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-002</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>把一套手写静态站拆开看：5 个页面、1 份 CSS 与 <mark>0 张图片</mark></h1>
+        <p class="post-hero__lede">动手之前先把源站数了一遍：5 个 HTML、1 份 CSS、0 张图片、43 条归档里只有 1 篇真文。这几个数字基本决定了后面每一件事怎么做。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>造站日志 / <i>独立博客</i></b></div>
+          <div><span>读完需要</span><b>11 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">AUD</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01先把源站数一遍"><em>01</em>先把源站数一遍</a></li>
+          <li><a href="#0243-条归档，只有-1-篇是真文章"><em>02</em>43 条归档，只有 1 篇是真文章</a></li>
+          <li><a href="#03三条不能破的线"><em>03</em>三条不能破的线</a></li>
+          <li><a href="#04为什么另起炉灶，而不是塞进已有的博客"><em>04</em>为什么另起炉灶，而不是塞进已有的博客</a></li>
+          <li><a href="#05目标架构：数据、模板、输出三层"><em>05</em>目标架构：数据、模板、输出三层</a></li>
+          <li><a href="#06四个需要拍板的决定"><em>06</em>四个需要拍板的决定</a></li>
+          <li><a href="#07六步蓝图与验收标准"><em>07</em>六步蓝图与验收标准</a></li>
+          <li><a href="#08提前写下来的风险清单"><em>08</em>提前写下来的风险清单</a></li>
+          <li><a href="#09源站四页长什么样，迁移后对照"><em>09</em>源站四页长什么样，迁移后对照</a></li>
+          <li><a href="#10这篇的边界：什么不做"><em>10</em>这篇的边界：什么不做</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01先把源站数一遍"><span>01</span>先把源站数一遍</h2><p>这套站在桌面上放了四个多月，一直是以「能打开就行」的方式在改。真正动了迁移的念头之后，我做的第一件事不是装 Hexo，而是把 <code>D:/Users/LJS/Desktop/博客</code> 整个目录列了一遍：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>大小</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>index.html</td>
+<td>30.7 KB</td>
+<td>首页：hero、9 张卡片、守则卡</td>
+</tr>
+<tr>
+<td>archive.html</td>
+<td>21.8 KB</td>
+<td>归档：43 条，按年分组</td>
+</tr>
+<tr>
+<td>tags.html</td>
+<td>23.5 KB</td>
+<td>标签墙：16 个标签</td>
+</tr>
+<tr>
+<td>about.html</td>
+<td>20.7 KB</td>
+<td>关于：身份卡、时间线、技能条</td>
+</tr>
+<tr>
+<td>post.html</td>
+<td>25.6 KB</td>
+<td>唯一一篇真文章：7 节正文、2 个代码窗、2 个提示框</td>
+</tr>
+<tr>
+<td>feed.xml</td>
+<td>1.2 KB</td>
+<td>手写 RSS</td>
+</tr>
+<tr>
+<td>assets&#x2F;style.css</td>
+<td>61.9 KB</td>
+<td>全站唯一一份样式</td>
+</tr>
+<tr>
+<td>assets&#x2F;main.js</td>
+<td>10.4 KB</td>
+<td>导航、筛选、复制全文、进度条</td>
+</tr>
+<tr>
+<td>assets&#x2F;fonts.css</td>
+<td>1.0 KB</td>
+<td>5 条 @font-face</td>
+</tr>
+<tr>
+<td>assets&#x2F;fonts&#x2F;*.woff2</td>
+<td>5 个文件</td>
+<td>自托管字体，合计约 317 KB</td>
+</tr>
+</tbody></table></div>
+<p>看完这张表，有两件事几乎是立刻确定的。第一，站的体积不在内容上：5 个 HTML 加起来 122 KB，最大的一块反而是 61.9 KB 的 <code>style.css</code>——它比任何一页的正文都重。第二，<strong>页面里没有一张图片</strong>。封面上的噪点、危险条纹、网点、颗粒、导轨、图章，全部是 <code>linear-gradient</code>、<code>radial-gradient</code>、<code>repeating-linear-gradient</code> 叠出来的，连 favicon 都是一个 data URL。</p>
+<div class="note">
+  <b>提醒</b>
+  <p>资产越小，越应该原样搬。CSS 里的每一条规则都已经在 1440 和 390 两档上验收过，重写一遍等于把验收工作再付一次，而且一定会有回归。</p>
+</div>
+
+<h2 id="0243-条归档，只有-1-篇是真文章"><span>02</span>43 条归档，只有 1 篇是真文章</h2><p>盘点的数字很干脆：归档 43 条、标签 16 个、首页 9 张卡片、天广播 1115 天；但只有 <code>post.html</code> 有真正的正文——7 个二级小节、2 个代码窗、2 个提示框；其余 42 条链接全都指向同一页。</p>
+<p>在桌面站时期这没有问题。它本来就是一个样板间：用 43 条假数据把归档、标签墙、卡片流的密度撑到真实水平，看看排版在极端数量下会不会垮。可一旦交给 Hexo，列表是从 <code>site.posts</code> 长出来的，假条目没有对应的 md 文件就长不出来，所以必须先决定拿它们怎么办：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>做法</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A 全部剔除</td>
+<td>只留 1 篇真文，列表、归档、标签按 1 篇自适应</td>
+<td>归档从 43 条掉到 1 条，观感骤降</td>
+</tr>
+<tr>
+<td>B 建 42 个占位 md</td>
+<td>标题、日期、标签照抄归档，正文写一句「录制中」</td>
+<td>保住 43 条，但把假数据带进了新站</td>
+</tr>
+<tr>
+<td>C 剔除，再用新文章补</td>
+<td>同 A，之后每篇新文章都是真内容</td>
+<td>初期很空，但每一条都是真的</td>
+</tr>
+</tbody></table></div>
+<p>最后选的是 A 加 C：先全部剔除，再用这个系列把内容补起来。依据很简单——假条目会在 RSS 条数、标签计数、全站字数里继续撒谎，而一个博客最不该撒谎的地方就是计数。剔完之后的真实数字是：1 篇文章、3 个标签、1221 天。难看，但是真的。</p>
+<h2 id="03三条不能破的线"><span>03</span>三条不能破的线</h2><p>迁移里最容易犯的错，是干着干着开始「顺手改一下」。所以动手前先立了三条线，任何一条破了就停下来：</p>
+<ol>
+<li><strong>视觉母版不动。</strong> 硬边贴纸体系是已经验收过的成果：2.5px 实色边框、模糊半径为 0 的实心阴影、酸性黄只出现在可点击元素上、四档对比度全部过 AA。Hexo 化只换数据来源，不重新设计。</li>
+<li><strong>资产原样搬。</strong> <code>style.css</code>、<code>main.js</code>、<code>fonts.css</code>、5 个 woff2 放进新主题的 <code>source/assets/</code>，不改名、不合并、不预处理器化。</li>
+<li><strong>桌面站冻结。</strong> 迁移期间只读，任何调整只在 Hexo 工程里做。备份先整个复制到 <code>_build/hollow-desktop-before/</code>（18 个文件），随时可对照。</li>
+</ol>
+<div class="note note--warn">
+  <b>注意</b>
+  <p>迁移期间最怕出现两份真相：桌面站改了一处样式，Hexo 那边还是旧的，过两天谁也说不清线上跑的是哪一份。冻结不是保守，是省事。</p>
+</div>
+
+<h2 id="04为什么另起炉灶，而不是塞进已有的博客"><span>04</span>为什么另起炉灶，而不是塞进已有的博客</h2><p>工作区里其实已经有一个 Hexo 工程 <code>my-blog</code>，用的是我按日式漫画改出来的 mangaka 主题，里面已经躺着 30 篇文章和各自的栏目规划。最省事的做法是把空洞电台的 5 个页面塞进一个新栏目，但它行不通：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>现有 my-blog</th>
+<th>空洞电台</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>视觉体系</td>
+<td>日式漫画：网点纸、速度线、手写标注框</td>
+<td>酸性贴纸：硬边、实心阴影、柠檬黄</td>
+</tr>
+<tr>
+<td>内容</td>
+<td>电脑维修 15 篇 + 独立博客实战 9 篇</td>
+<td>1 篇真文 + 42 条占位</td>
+</tr>
+<tr>
+<td>主题参数</td>
+<td>栏目、标签、首页排序一整套已成文</td>
+<td>同名指标口径完全不同</td>
+</tr>
+</tbody></table></div>
+<p>硬塞的结果一定是两头不讨好：新主题要为旧主题让路，旧站的标签和归档也会被新内容污染。所以结论是新建独立工程 <code>hollow-fm</code> 和自建主题 <code>hollow</code>，复用 my-blog 的经验（脚本写法、部署流水线），但不共享文件。</p>
+<h2 id="05目标架构：数据、模板、输出三层"><span>05</span>目标架构：数据、模板、输出三层</h2><div class="figure"><div class="figure__box"><img src="/hollow-fm/images/handwritten-static-site-audit/fig-1.svg" alt="FIG.1 · 迁移蓝图：左边是 5 个写死的 HTML 加资产文件，右边是 Markdown 与页面 md 经 Hexo 生成器、EJS 模板输出到 gh-pages"></div><figcaption><b>FIG.1</b>迁移蓝图：左边是 5 个写死的 HTML 加资产文件，右边是 Markdown 与页面 md 经 Hexo 生成器、EJS 模板输出到 gh-pages</figcaption></div>
+<p>图里左边的 BEFORE 部分，是源站的全部：5 个 HTML，每个都是完整的一页。右边的 AFTER 把同一件事拆成了四层：</p>
+<ul>
+<li><strong>数据</strong>：<code>source/_posts/*.md</code> 是文章，<code>about</code>、<code>tags</code>、<code>404</code> 三个页面各有一个带 front-matter 的 md。</li>
+<li><strong>模板</strong>：<code>themes/hollow/layout/</code> 下 1 个 <code>layout.ejs</code>、6 个 partial、8 个页面模板；计算类的东西全在 <code>themes/hollow/scripts/</code> 里。</li>
+<li><strong>生成</strong>：<code>npx hexo generate</code> 把数据填进模板，产出 <code>public/</code>（首次 23 个文件）。</li>
+<li><strong>发布</strong>：<code>deploy.sh</code> 把 <code>public/</code> 原样推进 <code>.deploy_git</code> 的工作树，推到 GitHub 的 <code>gh-pages</code> 分支。</li>
+</ul>
+<p>唯一原样搬走的是资产：<code>style.css</code> 61.9 KB、<code>main.js</code> 10.4 KB、<code>fonts.css</code> 与 5 个 woff2，全部放在主题目录 <code>themes/hollow/source/assets/</code> 下，跟着主题走。</p>
+<h2 id="06四个需要拍板的决定"><span>06</span>四个需要拍板的决定</h2><p>迁移里有四件事不是技术问题，我没有替用户决定，而是把候选和代价列出来等选择：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>议题</th>
+<th>摆出来的候选</th>
+<th>最后选了</th>
+<th>影响面</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仓库与地址</td>
+<td>新仓库 hollow-fm（项目页）&#x2F; 用户主页仓库（根路径） &#x2F; 塞进 Blog 仓库</td>
+<td>新仓库 hollow-fm → <code>molunanli.github.io/hollow-fm/</code>，<code>root: /hollow-fm/</code></td>
+<td>之后每一处链接都要带前缀</td>
+</tr>
+<tr>
+<td>42 条占位</td>
+<td>全部剔除 &#x2F; 建成占位 md &#x2F; 剔除后补写</td>
+<td>全部剔除</td>
+<td>归档 43 → 1</td>
+</tr>
+<tr>
+<td>系列文章发在哪</td>
+<td>新站本身 &#x2F; 发到 my-blog &#x2F; 只当工作文档</td>
+<td>新站本身</td>
+<td>第一篇真内容就是这个迁移过程</td>
+</tr>
+<tr>
+<td>字体子集</td>
+<td>每次按页面字符重跑 &#x2F; 一次扩到 GB2312 常用字</td>
+<td>按 <code>public/</code> 页面字符重跑</td>
+<td>每次发新文章前多跑一次脚本</td>
+</tr>
+</tbody></table></div>
+<p>选根路径看起来地址更短，但会和 my-blog 共用同一个根域，以后两边互相踩脚的代价远比省几个字符高。占位条目选 B 能保住 43 条的观感，但每一条都是空的；选 A 的代价是头几天首页只有一张卡——这一条我在图里留了记录：首页 hero 的四个数字从 43 &#x2F; 16 &#x2F; 1115 &#x2F; 0 变成了 1 &#x2F; 3 &#x2F; 1221 &#x2F; 0。</p>
+<h2 id="07六步蓝图与验收标准"><span>07</span>六步蓝图与验收标准</h2><p>把上面所有决定收拢，就是这张执行表。它同时是规划文档的主体，每一步做完回填状态和产物：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>做什么</th>
+<th>怎么算过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P0 备份 + 脚手架</td>
+<td>备份桌面站；建 <code>hollow-fm</code> 工程，装 10 个依赖；写 <code>deploy.sh</code> 草稿</td>
+<td><code>npx hexo generate</code> 跑通</td>
+</tr>
+<tr>
+<td>P1 主题模板</td>
+<td><code>layout.ejs</code>、partials、8 个页面模板</td>
+<td>本地 4000 端口 5 页 + 404 全部渲染，无模板报错</td>
+</tr>
+<tr>
+<td>P2 资产与子路径</td>
+<td>资产搬进主题；所有引用走 <code>url_for</code>；canonical &#x2F; OG &#x2F; JSON-LD &#x2F; feed 走 <code>config.url</code></td>
+<td>产物中没有 <code>hollow.fm</code>，没有裸 <code>/assets/</code></td>
+</tr>
+<tr>
+<td>P3 内容迁移</td>
+<td>真文章 md 化，装饰块保留 HTML；about &#x2F; tags &#x2F; 404 页面 md</td>
+<td>文章页的目录、代码窗、提示框、修订记录都在</td>
+</tr>
+<tr>
+<td>P4 本地回归</td>
+<td>CDP 截图 7 个路由 × 两档（1440 &#x2F; 390）；二次 generate 比对</td>
+<td>0 个 console error、字体 5&#x2F;5、无溢出、diff &#x3D; 0</td>
+</tr>
+<tr>
+<td>P5 部署</td>
+<td>生成部署密钥；跑 <code>deploy.sh</code>；轮询线上</td>
+<td>线上 200，7 个路由全通</td>
+</tr>
+<tr>
+<td>P6 系列文章</td>
+<td>你正在读的这 7 篇：每篇 1 张 SVG + 2~5 张截图</td>
+<td>规划文档回填，线上可访问</td>
+</tr>
+</tbody></table></div>
+<p>P0 到 P5 在一天之内跑完；真正花时间的是 P6——因为写下来的过程必须能被别人照着复现，含糊不得。</p>
+<h2 id="08提前写下来的风险清单"><span>08</span>提前写下来的风险清单</h2><p>这张表是我从上一个博客项目里抄过来又改过的。先写下来，是因为这几个坑都会在「看起来已经完成」之后才发作：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>坑</th>
+<th>为什么会发生</th>
+<th>规避</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>db.json 缓存</td>
+<td><code>hexo server</code> 运行时会写回旧 db，列表页仍用旧数据</td>
+<td>部署脚本先查 4000 端口，再删 <code>db.json</code></td>
+</tr>
+<tr>
+<td>手写 href 漏前缀</td>
+<td>子路径下 <code>href=&quot;/assets/x&quot;</code> 指向的是域名根</td>
+<td>一律 <code>url_for</code>，产物用正则扫一遍</td>
+</tr>
+<tr>
+<td>字体 preload 跨域</td>
+<td><code>file://</code> 直接打开会报 CORS</td>
+<td>预览只走本地 HTTP</td>
+</tr>
+<tr>
+<td>EJS 注释写法</td>
+<td><code>&lt;%-- --%&gt;</code> 不是这个引擎的语法</td>
+<td>用 <code>&lt;%# %&gt;</code></td>
+</tr>
+<tr>
+<td>构建不确定</td>
+<td>集合遍历顺序随进程变化</td>
+<td>所有集合 <code>toArray()</code> 后排序，同分加第二键</td>
+</tr>
+<tr>
+<td>Pages 延迟</td>
+<td>推送后先返回 404，构建要几十秒</td>
+<td>先确认旧路径 200，再有限次轮询</td>
+</tr>
+</tbody></table></div>
+<h2 id="09源站四页长什么样，迁移后对照"><span>09</span>源站四页长什么样，迁移后对照</h2><p>下面四张是搬迁前的桌面源站（1440 宽视口），后面几篇会反复拿它们当参照：</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/handwritten-static-site-audit/desktop-home.webp" alt="FIG.2 · 源站首页：43 篇、16 标签、1115 天、0 个模板——四个数字和 9 张卡片全是写死在 HTML 里的"></div><figcaption><b>FIG.2</b>源站首页：43 篇、16 标签、1115 天、0 个模板——四个数字和 9 张卡片全是写死在 HTML 里的</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/handwritten-static-site-audit/desktop-post.webp" alt="FIG.3 · 源站文章页头部：FILE-043、v2 · 09.04，封面不是图片，是 6 层 CSS 渐变"></div><figcaption><b>FIG.3</b>源站文章页头部：FILE-043、v2 · 09.04，封面不是图片，是 6 层 CSS 渐变</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/handwritten-static-site-audit/desktop-archive.webp" alt="FIG.4 · 源站归档：一条一条写死的 a-row，右侧年份导航也是手写的"></div><figcaption><b>FIG.4</b>源站归档：一条一条写死的 a-row，右侧年份导航也是手写的</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/handwritten-static-site-audit/desktop-tags.webp" alt="FIG.5 · 源站标签页：16 个标签，标签墙和「主栏目载重」都是静态数值"></div><figcaption><b>FIG.5</b>源站标签页：16 个标签，标签墙和「主栏目载重」都是静态数值</figcaption></div>
+<p>这四张图里没有一处是「假」在长相上——它们假在数字上。所以迁移的目标从来不是换个好看的样子，而是让同一副长相底下的每个数字都自己算出来。</p>
+<h2 id="10这篇的边界：什么不做"><span>10</span>这篇的边界：什么不做</h2><p>写清楚不做什么，和写清楚做什么一样重要。这一次迁移明确不做：评论、站内搜索、热力图——桌面站没有，新站也不加；不买域名，占位域名 <code>hollow.fm</code> 全部换成 <code>molunanli.github.io/hollow-fm/</code>，以后买了域名只改 <code>_config.yml</code> 的 <code>url</code>；不迁移 my-blog 的 30 篇文章；不引入预处理器、不重写 CSS。</p>
+<p>下一篇进入施工：怎么把这 5 个写死的页面拆成 8 个 EJS 模板，为什么首页那 9 张卡片换成一个 <code>post-card.ejs</code> 之后，篇数、字数、天数、目录全都不用再手改。</p>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/">独立博客</a>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/09/sticker-system/"><span>上一篇</span><b>我在空洞里造了一套贴纸系统</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/ejs-rewrite-five-pages/"><span>下一篇</span><b>用 EJS 重写 5 个页面：从写死的 HTML 到数据驱动的模板</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · 独立博客 / Hexo</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/launch-checklist-and-retro/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.008</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>上线检查清单与复盘：这次迁移踩过的 7 个坑</h3>
+    <p>七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo +…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/one-command-deploy-github-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DEP</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.007</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</h3>
+    <p>从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 p…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 Hexo CSS" href="/hollow-fm/2026/12/html-to-markdown-sticker-blocks/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--5"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">MDX</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.005</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>13 min</span></span>
+    <h3>把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮</h3>
+    <p>正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>

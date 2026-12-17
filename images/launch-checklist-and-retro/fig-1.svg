@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="上线检查清单表：七道门禁分别是首页含最新文章、站内链接前缀、渲染后装饰块、字体加载、两端无溢出、构建确定、线上可访问，结果全部通过">
+  <style>
+    .bg { fill: #0E0E12; }
+    .th { fill: #23232E; }
+    .row1 { fill: #17171F; }
+    .row2 { fill: #121219; }
+    .ln { stroke: #2E2E3A; stroke-width: 1; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .hh { font-size: 10px; fill: #D7F626; }
+    .id { font-size: 10px; fill: #D7F626; }
+    .nm { font-size: 10.5px; fill: #EDE9DA; }
+    .hw { font-size: 9.75px; fill: #9C9AAE; }
+    .rs { font-size: 10.5px; fill: #D7F626; }
+    .cap { font-size: 10.5px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 01 / LAUNCH CHECKLIST</text>
+  <text class="t h1" x="22" y="43">七道门禁：前一道不过，不进入下一道</text>
+  <text class="t sub" x="22" y="62">下面是 2026-12-17 上线当天的实测结果，不是「应该没问题」</text>
+
+  <rect class="th" x="20" y="74" width="640" height="26"/>
+  <text class="t m hh" x="30" y="91">#</text>
+  <text class="t m hh" x="66" y="91">检查项</text>
+  <text class="t m hh" x="190" y="91">做法 / 依据</text>
+  <text class="t m hh" x="564" y="91">结果</text>
+
+  <rect class="row1" x="20" y="100" width="640" height="27"/>
+  <rect class="row2" x="20" y="127" width="640" height="27"/>
+  <rect class="row1" x="20" y="154" width="640" height="27"/>
+  <rect class="row2" x="20" y="181" width="640" height="27"/>
+  <rect class="row1" x="20" y="208" width="640" height="27"/>
+  <rect class="row2" x="20" y="235" width="640" height="27"/>
+  <rect class="row1" x="20" y="262" width="640" height="27"/>
+
+  <text class="t m id" x="30" y="118">1</text>
+  <text class="t nm" x="66" y="118">首页含最新文章</text>
+  <text class="t hw" x="190" y="118">生成日志 23 files；grep sticker-system index.html</text>
+  <text class="t m rs" x="564" y="118">✓ 通过</text>
+
+  <text class="t m id" x="30" y="145">2</text>
+  <text class="t nm" x="66" y="145">站内链接前缀</text>
+  <text class="t hw" x="190" y="145">扫 (href|src)="/…" 不含 /hollow-fm/ 的为 0</text>
+  <text class="t m rs" x="564" y="145">✓ 通过</text>
+
+  <text class="t m id" x="30" y="172">3</text>
+  <text class="t nm" x="66" y="172">渲染后装饰块</text>
+  <text class="t hw" x="190" y="172">.note / .code / .figure 三类 class 都在</text>
+  <text class="t m rs" x="564" y="172">✓ 通过</text>
+
+  <text class="t m id" x="30" y="199">4</text>
+  <text class="t nm" x="66" y="199">字体加载</text>
+  <text class="t hw" x="190" y="199">document.fonts：5 个 FontFace 全 loaded</text>
+  <text class="t m rs" x="564" y="199">✓ 通过</text>
+
+  <text class="t m id" x="30" y="226">5</text>
+  <text class="t nm" x="66" y="226">两端无溢出</text>
+  <text class="t hw" x="190" y="226">1440 与 390 两档：0 处横向溢出</text>
+  <text class="t m rs" x="564" y="226">✓ 通过</text>
+
+  <text class="t m id" x="30" y="253">6</text>
+  <text class="t nm" x="66" y="253">构建确定</text>
+  <text class="t hw" x="190" y="253">二次 generate：diff -rq 差异 0</text>
+  <text class="t m rs" x="564" y="253">✓ 通过</text>
+
+  <text class="t m id" x="30" y="280">7</text>
+  <text class="t nm" x="66" y="280">线上可访问</text>
+  <text class="t hw" x="190" y="280">7 个路由 200；自定义 404 按预期 404</text>
+  <text class="t m rs" x="564" y="280">✓ 通过</text>
+
+  <text class="t m cap" x="22" y="322">门禁 ② 是唯一由正则兜住的坑：手写 href="/xxx" 本地能开、线上 404，肉眼看不出来</text>
+</svg>

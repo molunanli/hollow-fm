@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="迁移架构对照：左边是 5 个写死的 HTML 加资产文件，右边是 Markdown 数据经 Hexo 生成器与 EJS 模板输出到 gh-pages">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .bx { fill: #23232E; }
+    .ln { stroke: #2E2E3A; stroke-width: 1; }
+    .ar { stroke: #D7F626; stroke-width: 2; }
+    .ah { fill: #D7F626; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .ph { font-size: 11px; fill: #D7F626; }
+    .row { font-size: 10.5px; fill: #EDE9DA; }
+    .sm { font-size: 10px; fill: #9C9AAE; }
+    .cap { font-size: 10.5px; fill: #9C9AAE; }
+    .mid { font-size: 10.5px; fill: #D7F626; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 01 / MIGRATION BLUEPRINT</text>
+  <text class="t h1" x="22" y="43">迁移不是重做：把手写站拆成「数据 + 模板」</text>
+  <text class="t sub" x="22" y="62">CSS、JS、字体原样搬走，变的只有「页面从哪来」</text>
+
+  <!-- BEFORE -->
+  <rect class="pn" x="20" y="76" width="252" height="224"/>
+  <rect class="hd" x="20" y="76" width="252" height="26"/>
+  <text class="t m ph" x="31" y="93">BEFORE · 5 个手写 HTML</text>
+  <text class="t m row" x="31" y="121">index.html    9 张卡</text>
+  <text class="t m row" x="31" y="143">archive.html  43 条</text>
+  <text class="t m row" x="31" y="165">tags.html     16 标签</text>
+  <text class="t m row" x="31" y="187">about.html    1 份自述</text>
+  <text class="t m row" x="31" y="209">post.html     1 篇真文</text>
+  <line class="ln" x1="31" y1="222" x2="261" y2="222"/>
+  <text class="t m sm" x="31" y="240">style.css    61.9 KB</text>
+  <text class="t m sm" x="31" y="258">main.js      10.4 KB</text>
+  <text class="t m sm" x="31" y="276">fonts        5 个 woff2</text>
+
+  <!-- arrow -->
+  <line class="ar" x1="280" y1="190" x2="322" y2="190"/>
+  <polygon class="ah" points="322,184 334,190 322,196"/>
+  <text class="t m mid" x="306" y="176" text-anchor="middle">拆开</text>
+
+  <!-- AFTER -->
+  <rect class="pn" x="340" y="76" width="320" height="224"/>
+  <rect class="hd" x="340" y="76" width="320" height="26"/>
+  <text class="t m ph" x="351" y="93">AFTER · Hexo 7 + 主题 hollow</text>
+
+  <rect class="bx" x="352" y="108" width="296" height="30"/>
+  <text class="t m row" x="364" y="128">① 数据  _posts/*.md · about / tags / 404</text>
+  <line class="ar" x1="372" y1="138" x2="372" y2="153"/>
+  <polygon class="ah" points="368,152 376,152 372,158"/>
+
+  <rect class="bx" x="352" y="160" width="296" height="30"/>
+  <text class="t m row" x="364" y="180">② 模板  themes/hollow/layout/*.ejs + scripts</text>
+  <line class="ar" x1="372" y1="190" x2="372" y2="205"/>
+  <polygon class="ah" points="368,204 376,204 372,210"/>
+
+  <rect class="bx" x="352" y="212" width="296" height="30"/>
+  <text class="t m row" x="364" y="232">③ 生成  hexo generate → public/ · 23 个文件</text>
+  <line class="ar" x1="372" y1="242" x2="372" y2="257"/>
+  <polygon class="ah" points="368,256 376,256 372,262"/>
+
+  <rect class="bx" x="352" y="264" width="296" height="30"/>
+  <text class="t m row" x="364" y="284">④ 发布  deploy.sh → gh-pages → 线上 200</text>
+
+  <text class="t m cap" x="22" y="320">原样搬的是资产：style.css 61.9KB · main.js 10.4KB · 5 个 woff2 → themes/hollow/source/assets/</text>
+</svg>

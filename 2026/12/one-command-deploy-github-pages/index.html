@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 push 必须拆开的理由，以及第一次真跑时连续三次 404 的完整记录。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/one-command-deploy-github-pages/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 push 必须拆开的理由，以及第一次真跑时连续三次 404 的完整记录。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/one-command-deploy-github-pages/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="造站日志">
+<meta property="article:tag" content="独立博客">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="GitHub Pages">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 push 必须拆开的理由，以及第一次真跑时连续三次 404 的完整记录。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环","url":"https://molunanli.github.io/hollow-fm/2026/12/one-command-deploy-github-pages/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/one-command-deploy-github-pages/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","Hexo","GitHub Pages"],"description":"从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 push 必须拆开的理由，以及第一次真跑时连续三次 404 的完整记录。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 08 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 08 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.007</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-007</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>一条命令发上线：deploy.sh 与 GitHub Pages <mark>核验闭环</mark></h1>
+        <p class="post-hero__lede">生成、核验、推送、轮询——deploy.sh 把五条容易漏的手工命令收成一条。第一次真跑时，线上连续三次 404，第四次两个地址同时 200。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>造站日志 / <i>独立博客</i></b></div>
+          <div><span>读完需要</span><b>12 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DEP</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01为什么不用-hexo-deploy"><em>01</em>为什么不用 hexo deploy</a></li>
+          <li><a href="#02两把-deploy-key：同一把不能挂两个仓库"><em>02</em>两把 deploy key：同一把不能挂两个仓库</a></li>
+          <li><a href="#03脚本的六步"><em>03</em>脚本的六步</a></li>
+          <li><a href="#04commit-与-push-必须拆成两条"><em>04</em>commit 与 push 必须拆成两条</a></li>
+          <li><a href="#05为什么每次都删-db-json"><em>05</em>为什么每次都删 db.json</a></li>
+          <li><a href="#06第一次真跑：220730a-与前三次-404"><em>06</em>第一次真跑：220730a 与前三次 404</a></li>
+          <li><a href="#07上线后再看一眼：资源、字体、feed"><em>07</em>上线后再看一眼：资源、字体、feed</a></li>
+          <li><a href="#08换域名时只改两处"><em>08</em>换域名时只改两处</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01为什么不用-hexo-deploy"><span>01</span>为什么不用 hexo deploy</h2><p>Hexo 自带 <code>hexo-deployer-git</code>，配置里填好仓库、分支，一条 <code>hexo deploy</code> 就能推。但这个工作区里它从来没能正常工作过：前一个博客 <code>my-blog</code> 的 <code>.deploy_git</code> 目录会出现 <code>dubious ownership</code>（目录属主和当前用户不一致），接着 git 子进程启动失败，整个命令中途退出。修权限要动到系统层，换台机器又得重来一次。</p>
+<p>于是沿用前作踩出来的方案：<strong>不走 <code>hexo deploy</code>，用一个自己写的 <code>deploy.sh</code> 直接对 <code>gh-pages</code> 分支做快照推送。</strong> 好处不只是绕开权限问题：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>hexo deploy</th>
+<th>deploy.sh</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>推送前核验</td>
+<td>没有</td>
+<td>查端口、删缓存、验 slug、扫链接前缀</td>
+</tr>
+<tr>
+<td>失败定位</td>
+<td>报错埋在插件里</td>
+<td>每一步 <code>say / ok / die</code> 中文日志</td>
+</tr>
+<tr>
+<td>线上结果确认</td>
+<td>不知道</td>
+<td>轮询首页与最新文章直到 200</td>
+</tr>
+<tr>
+<td>发布前重跑字体子集</td>
+<td>做不到</td>
+<td><code>--fonts</code> 参数一步完成</td>
+</tr>
+</tbody></table></div>
+<p>所以从第一版起，<code>deploy.sh</code> 的定位就不是「推一下」，而是「<strong>推到线上确实能打开为止</strong>」。</p>
+<h2 id="02两把-deploy-key：同一把不能挂两个仓库"><span>02</span>两把 deploy key：同一把不能挂两个仓库</h2><p>GitHub 有个限制：一把 SSH deploy key 通常只能挂在一个仓库上。前一个站 <code>molunanli/Blog</code> 已经占用了 <code>~/.ssh/id_ed25519</code>。新仓库 <code>molunanli/hollow-fm</code> 需要第二把：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_hollow -C <span class="string">&quot;ljs-hollow-fm-deploy&quot;</span></code></pre></div>
+
+<p>然后在 <code>~/.ssh/config</code> 里给它起个别名，避免和已有 GitHub 配置撞车：</p>
+<div class="code"><div class="code__hd"><b>TEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>Host github-hollow
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519_hollow
+  IdentitiesOnly yes</code></pre></div>
+
+<p><code>IdentitiesOnly yes</code> 是为了让 SSH 只用指定这把钥匙，不要一把一把去试。之后远程地址写成 <code>git@github-hollow:molunanli/hollow-fm.git</code>，ssh 自动知道该用哪把钥匙。</p>
+<p>剩下的两步由用户在网页上完成：在新仓库 <strong>Settings → Deploy keys</strong> 粘贴 <code>~/.ssh/id_ed25519_hollow.pub</code> 并勾选 <strong>Allow write access</strong>；再到 <strong>Settings → Pages</strong> 把发布源设为 <code>gh-pages</code> 分支的 <code>/(root)</code>。</p>
+<div class="note">
+  <b>提醒</b>
+  <p>deploy key 只需要写权限；Pages 的开关是另一件事，两个都要做。只加 key 不开 Pages，推送会成功、线上一直 404。</p>
+</div>
+
+<h2 id="03脚本的六步"><span>03</span>脚本的六步</h2><div class="figure"><div class="figure__box"><img src="/hollow-fm/images/one-command-deploy-github-pages/fig-1.svg" alt="FIG.1 · deploy.sh 的六个步骤：查端口、清缓存生成、核验产物、推送 gh-pages、提交推送、轮询线上 200"></div><figcaption><b>FIG.1</b>deploy.sh 的六个步骤：查端口、清缓存生成、核验产物、推送 gh-pages、提交推送、轮询线上 200</figcaption></div>
+<p>脚本开头的配置只有 6 个变量，改站名时改这里：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>BRANCH=<span class="string">&quot;gh-pages&quot;</span>
+REMOTE_URL=<span class="string">&quot;git@github-hollow:molunanli/hollow-fm.git&quot;</span>
+SITE_URL=<span class="string">&quot;https://molunanli.github.io/hollow-fm&quot;</span>
+ROOT_PREFIX=<span class="string">&quot;/hollow-fm/&quot;</span>
+PORT=4000
+RETRIES=10; RETRY_WAIT=15</code></pre></div>
+
+<p>之后每一步的顺序都是有原因的，不能调换：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>实际命令</th>
+<th>失败时的后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 查端口</td>
+<td><code>netstat -ano | grep &quot;:$PORT .*LISTENING&quot;</code></td>
+<td>端口被占：说明 <code>hexo server</code> 在跑，先停</td>
+</tr>
+<tr>
+<td>2 清缓存</td>
+<td><code>rm -f db.json</code></td>
+<td>残留旧缓存会让列表页用旧数据</td>
+</tr>
+<tr>
+<td>3 生成</td>
+<td><code>npx hexo generate</code></td>
+<td>失败则打印日志尾部并退出，不推送</td>
+</tr>
+<tr>
+<td>4 核验</td>
+<td>最新 md 的 slug 在 <code>public/index.html</code>；扫描站内链接前缀</td>
+<td>核验不过不推送</td>
+</tr>
+<tr>
+<td>5 推送</td>
+<td>清空 <code>.deploy_git</code> 工作树 → 复制 <code>public/</code> → <code>add</code> → <code>commit</code> → <code>push -f</code></td>
+<td>已推送但线上未构建</td>
+</tr>
+<tr>
+<td>6 轮询</td>
+<td><code>curl</code> 查首页与最新文章的状态码，最多 10 次 × 15 秒</td>
+<td>超时只提示「稍后再复核」，推送本身已成功</td>
+</tr>
+</tbody></table></div>
+<p>第 4 步的核验有两个小细节值得抄走。第一，<strong>怎么找最新文章</strong>：<code>ls -t source/_posts/*.md | head -1</code> 取修改时间最新的 md，slug 就是文件名去掉 <code>.md</code>；再 <code>grep -q &quot;$SLUG&quot; public/index.html</code>。注意 Hexo 的 <code>:slug</code> 取自文件名而不是 front-matter，这行检查依赖的就是这个规则。</p>
+<p>第二，<strong>怎么算线上文章地址</strong>：从最新 md 的 front-matter 里抽出 <code>date:</code> 的年份和月份，拼成 <code>/&lt;年&gt;/&lt;月&gt;/&lt;slug&gt;/</code>，跟 <code>permalink: :year/:month/:slug/</code> 对上。这样第 6 步轮询的是「首页 + 这一篇新文章」，两个都 200 才算发完。</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>NEWEST=$(<span class="built_in">ls</span> -t <span class="built_in">source</span>/_posts/*.md | <span class="built_in">head</span> -1)
+SLUG=$(<span class="built_in">basename</span> <span class="string">&quot;<span class="variable">$NEWEST</span>&quot;</span> .md)
+grep -q <span class="string">&quot;<span class="variable">$SLUG</span>&quot;</span> public/index.html || die <span class="string">&quot;首页里找不到 <span class="variable">$SLUG</span> —— 大概率是缓存问题&quot;</span></code></pre></div>
+
+<p>另外，站内链接检查用的那条正则，第 3 篇已经贴过：把产物里所有 <code>(href|src)="/..."</code> 抽出来，凡是不以 <code>/hollow-fm/</code>、<code>//</code>、<code>/data:</code> 开头的一律报错退出。它成了整条脚本里最有价值的一步。</p>
+
+<h2 id="04commit-与-push-必须拆成两条"><span>04</span>commit 与 push 必须拆成两条</h2><p>这条是从前作的真实事故里带过来的。当时在工具里把 <code>git commit … &amp;&amp; git push …</code> 写成了一条命令，某一次命令因为环境重跑，第二次执行时 <code>git commit</code> 报 <code>nothing to commit</code> 并返回非零，<code>&amp;&amp;</code> 后面的 <code>git push</code> 被整个跳过——终端里看着有提交说明，远端其实什么都没收到。</p>
+<p>所以 <code>deploy.sh</code> 里这两件事是两条独立语句，中间不做 <code>&amp;&amp;</code>：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>git add -A
+<span class="keyword">if</span> git diff --cached --quiet; <span class="keyword">then</span>
+    warn <span class="string">&quot;产物与上次完全一致，没有可提交的差异&quot;</span>
+<span class="keyword">else</span>
+    git commit -q -m <span class="string">&quot;<span class="variable">$MSG</span>&quot;</span>
+    ok <span class="string">&quot;已提交 <span class="subst">$(git rev-parse --short HEAD)</span>&quot;</span>
+<span class="keyword">fi</span>
+
+<span class="comment"># 无论上面有没有新提交，都单独推一次</span>
+git push -f origin <span class="string">&quot;<span class="variable">$BRANCH</span>&quot;</span></code></pre></div>
+
+<p><code>git diff --cached --quiet</code> 用来区分「有新内容」和「产物和上次一模一样」：后者直接提交会报错退出，现在只给一行警告，然后照常 push。配合 <code>set -euo pipefail</code>，任何一步 <code>die</code> 都有明确的中文原因。</p>
+<p>为什么用 <code>push -f</code>？因为 <code>gh-pages</code> 在本方案里不是代码分支，而是<strong>产物快照</strong>：每次都是把 <code>public/</code> 整份复制进去、整体提交、强推覆盖。这样远端永远和本地 <code>public/</code> 一致，不需要解决合并冲突。</p>
+<h2 id="05为什么每次都删-db-json"><span>05</span>为什么每次都删 db.json</h2><p><code>db.json</code> 是 Hexo 的缓存数据库，记录着所有文章的元数据与摘要。正常情况下它没什么问题，但它有一个典型的坑：<code>hexo server</code> 在运行时会把它写回磁盘。</p>
+<p>如果上一次预览时开着 4000 端口的 server，然后跑一次 generate，再关掉 server——<code>db.json</code> 里可能还留着旧的索引。下一次 generate 就可能出现很奇怪的现象：文章详情页、标签页、搜索数据都更新了，唯独首页和归档里的列表还是旧的。前一个博客上遇到过一模一样的事，排查花了很久，因为「生成日志正常、详情页也对」，完全不像是缓存。</p>
+<p>脚本的对策就是把这件事变成不可能：<strong>先查 4000 端口，有监听就直接退出；没有监听就删掉 <code>db.json</code> 再生成。</strong> 多花 0.1 秒，消掉一整类不可复现的问题。</p>
+<div class="note note--warn">
+  <b>注意</b>
+  <p>不要用 <code>hexo clean</code> 代替删文件。在某些 Windows 沙箱环境里，<code>clean</code> 会被安全删除规则拦下，直接 <code>rm -f db.json</code> 加 <code>rm -rf public</code> 更可靠。</p>
+</div>
+
+<h2 id="06第一次真跑：220730a-与前三次-404"><span>06</span>第一次真跑：220730a 与前三次 404</h2><p>第一次执行的命令是：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>bash deploy.sh <span class="string">&quot;chore: 空洞电台 HOLLOW FM 迁入 Hexo 并上线&quot;</span></code></pre></div>
+
+<p>运行记录完整地留在终端里，截图如下：</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/one-command-deploy-github-pages/deploy-log.webp" alt="FIG.2 · 首次部署的终端记录：23 files generated、首页含 sticker-system、链接前缀通过、已提交 220730a、已推送；随后轮询第 1–3 次都是 404，第 4 次 200"></div><figcaption><b>FIG.2</b>首次部署的终端记录：23 files generated、首页含 sticker-system、链接前缀通过、已提交 220730a、已推送；随后轮询第 1–3 次都是 404，第 4 次 200</figcaption></div>
+<p>把每一步的输出翻译一下：</p>
+<ul>
+<li><code>23 files generated</code>：只有 1 篇文章时的一次生成量，包含首页、归档、标签页、3 个标签页、关于、文章、404、feed、样式、脚本、字体等。</li>
+<li><code>✓ 已提交 220730a</code>：<code>public/</code> 进了 <code>.deploy_git</code> 的工作树并提交。</li>
+<li><code>✓ 已推送 &#39;gh-pages&#39;</code>：<code>git push -f</code> 成功，远端分支更新。</li>
+<li>轮询第 1 &#x2F; 2 &#x2F; 3 次：首页和文章页<strong>都</strong>返回 404，提示「GitHub Pages 构建可能还没完成」。</li>
+<li>第 4 次：两个地址同时 200，脚本以 0 退出。</li>
+</ul>
+<p>为什么推送成功了还会 404？因为 GitHub Pages 不是直接把分支内容当成静态服务器——它要在后台跑一次构建，把分支内容变成可访问的站点。这个过程通常几十秒。前三次 404 相隔 15 秒，第 4 次（约 45 秒后）通过了。</p>
+<p>这一步最忌讳的是「看到 404 就以为推送失败」再推一遍。脚本的处理是：<strong>先确认推送成功，再轮询</strong>；如果 10 次都 404，它报的是「推送本身已成功，稍后再复核」，不会让你误判成需要重推。</p>
+<h2 id="07上线后再看一眼：资源、字体、feed"><span>07</span>上线后再看一眼：资源、字体、feed</h2><p>轮询 200 只证明 HTML 到了，资源是否真能打开还要单独核验。脚本退出后跑了一遍线上检查（1440 × 900 环境，7 个路由）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首页 <code>/</code></td>
+<td>200，图片、CSS、JS 全部 200</td>
+</tr>
+<tr>
+<td>文章 <code>/2026/09/sticker-system/</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td><code>style.css</code> &#x2F; <code>main.js</code> &#x2F; <code>fonts.css</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td><code>noto-sans-sc-var.woff2</code></td>
+<td>200，256,964 B，<code>font/woff2</code></td>
+</tr>
+<tr>
+<td><code>feed.xml</code></td>
+<td>200，<code>rss2</code>，12,903 B</td>
+</tr>
+<tr>
+<td>字体加载</td>
+<td>5&#x2F;5 loaded</td>
+</tr>
+<tr>
+<td>控制台错误</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/one-command-deploy-github-pages/online-home.webp" alt="FIG.3 · 线上真实首页（1440 宽）：域名是 molunanli.github.io/hollow-fm/，统计为 1 篇、3 标签、1220 天，CSS 封面照常渲染"></div><figcaption><b>FIG.3</b>线上真实首页（1440 宽）：域名是 molunanli.github.io/hollow-fm/，统计为 1 篇、3 标签、1220 天，CSS 封面照常渲染</figcaption></div>
+<h2 id="08换域名时只改两处"><span>08</span>换域名时只改两处</h2><p><code>deploy.sh</code> 里和地址有关的只有两个变量，以及 <code>_config.yml</code> 里的 <code>url</code> 与 <code>root</code>。以后买了 <code>hollow.fm</code>，要做的事是：</p>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="comment"># _config.yml</span>
+<span class="attr">url:</span> <span class="string">https://hollow.fm/</span>
+<span class="attr">root:</span> <span class="string">/</span></code></pre></div>
+
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="comment"># deploy.sh</span>
+SITE_URL=<span class="string">&quot;https://hollow.fm&quot;</span>
+ROOT_PREFIX=<span class="string">&quot;/&quot;</span></code></pre></div>
+
+<p>模板不用动，因为踩过子路径这一轮之后，所有地址都从 <code>url_for</code> 与 <code>full_url_for</code> 走；正则检查也依然有效，<code>/</code> 前缀时的规则就是所有站内链接都以 <code>/</code> 开头且不是 <code>//</code>。反过来说，如果当时在哪一页手写了一个 <code>href=&quot;/xxx&quot;</code>，换域名时它不至于出错，但从一开始它就已经在子路径下错了——这就是为什么第 3 篇要把「禁止手写」说得那么重。</p>
+<p>下一篇是这一季的收尾：把整个迁移过程里踩过的 7 个坑逐一列出来，附上线检查清单和还没做完的待办。</p>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/">独立博客</a>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+              <a class="chip" href="/hollow-fm/tags/GitHub-Pages/">GitHub Pages</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/self-hosted-fonts-subset/"><span>上一篇</span><b>字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的）</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/launch-checklist-and-retro/"><span>下一篇</span><b>上线检查清单与复盘：这次迁移踩过的 7 个坑</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · 独立博客 / Hexo / GitHub Pages</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/launch-checklist-and-retro/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.008</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>上线检查清单与复盘：这次迁移踩过的 7 个坑</h3>
+    <p>七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo +…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo CSS" href="/hollow-fm/2026/12/html-to-markdown-sticker-blocks/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--5"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">MDX</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.005</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>13 min</span></span>
+    <h3>把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮</h3>
+    <p>正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 GitHub Pages" href="/hollow-fm/2026/12/subpath-deploy-traps/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--4"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">URL</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.004</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>11 min</span></span>
+    <h3>子路径部署的坑：/hollow-fm/ 下的资源、字体与链接</h3>
+    <p>GitHub Pages 项目页没有自己的根目录，站点挂在 /hollow-fm/ 下。一条 root 配置牵出 u…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">GitHub Pages</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>

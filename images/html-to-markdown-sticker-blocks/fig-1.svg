@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="HTML 正文转 Markdown 的渲染管线：源 post.html 拆成 sticker-system.md 与保留的 HTML 装饰块，经 marked 渲染后由 after_post_render 的三个过滤器改写为贴纸站结构">
+  <style>
+    .bg { fill: #0E0E12; }
+    .bx { fill: #23232E; }
+    .bx2 { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .out { fill: #23232E; }
+    .ar { stroke: #D7F626; stroke-width: 2; }
+    .ah { fill: #D7F626; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 11px; fill: #9C9AAE; }
+    .bt { font-size: 10.5px; fill: #D7F626; }
+    .bd { font-size: 9.5px; fill: #9C9AAE; }
+    .ph { font-size: 10.5px; fill: #D7F626; }
+    .fl { font-size: 10.5px; fill: #EDE9DA; }
+    .fd { font-size: 9.5px; fill: #9C9AAE; }
+    .ol { font-size: 10.5px; fill: #EDE9DA; }
+    .cap { font-size: 10.5px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 01 / HTML → MARKDOWN → AFTER_POST_RENDER</text>
+  <text class="t h1" x="22" y="43">正文进 Markdown，装饰留 HTML，中间交给过滤器</text>
+  <text class="t sub" x="22" y="62">三个 after_post_render 过滤器按固定顺序改写渲染结果，不碰 md 原文</text>
+
+  <!-- Row A -->
+  <rect class="bx" x="20" y="76" width="132" height="50"/>
+  <text class="t m bt" x="31" y="97">源 post.html</text>
+  <text class="t m bd" x="31" y="115">26 KB · 手写标签</text>
+  <line class="ar" x1="155" y1="101" x2="169" y2="101"/>
+  <polygon class="ah" points="169,95 178,101 169,107"/>
+
+  <rect class="bx" x="182" y="76" width="230" height="50"/>
+  <text class="t m bt" x="193" y="97">sticker-system.md</text>
+  <text class="t m bd" x="193" y="115">front-matter + ## 标题（带编号 span）</text>
+  <line class="ar" x1="415" y1="101" x2="429" y2="101"/>
+  <polygon class="ah" points="429,95 438,101 429,107"/>
+
+  <rect class="bx" x="442" y="76" width="218" height="50"/>
+  <text class="t m bt" x="453" y="97">hexo-renderer-marked</text>
+  <text class="t m bd" x="453" y="115">标题 id · 表格 · 围栏高亮</text>
+
+  <!-- arrow down -->
+  <line class="ar" x1="551" y1="128" x2="551" y2="142"/>
+  <polygon class="ah" points="545,142 557,142 551,150"/>
+
+  <!-- Filter panel -->
+  <rect class="bx2" x="20" y="152" width="640" height="88"/>
+  <rect class="hd" x="20" y="152" width="640" height="24"/>
+  <text class="t m ph" x="32" y="168">after_post_render · 三个字符串过滤器（按顺序）</text>
+
+  <text class="t m fl" x="32" y="196">① stripHeaderLinks</text>
+  <text class="t fd" x="32" y="216">剥掉 headerlink 空锚点</text>
+
+  <text class="t m fl" x="246" y="196">② wrapCodeWindows</text>
+  <text class="t fd" x="246" y="216">pre.highlight → .code 窗口</text>
+
+  <text class="t m fl" x="458" y="196">③ figureize</text>
+  <text class="t fd" x="458" y="216">图片段 → .figure + 图注</text>
+
+  <!-- arrow down -->
+  <line class="ar" x1="340" y1="240" x2="340" y2="254"/>
+  <polygon class="ah" points="334,254 346,254 340,262"/>
+
+  <!-- Output -->
+  <rect class="out" x="20" y="264" width="640" height="38"/>
+  <text class="t m ol" x="32" y="288">输出  public/2026/09/sticker-system/index.html  —— 目录有锚点 · 代码有窗 · 插图有注</text>
+
+  <text class="t m cap" x="22" y="326">装饰块在 md 里顶格写 HTML；独立成段的图片用 alt「编号 · 说明」切成图注</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="字体子集化流程与输出体积：扫站点页面取字符集，CJK 归 Noto Sans SC 可变字体，拉丁归四个静态字体，子集化成五个 woff2，合计 313472 字节，占源字体 18.2MB 的 1.7%">
+  <style>
+    .bg { fill: #0E0E12; }
+    .pn { fill: #17171F; stroke: #2E2E3A; stroke-width: 1.5; }
+    .hd { fill: #23232E; }
+    .track { fill: #23232E; }
+    .fill { fill: #D7F626; }
+    .fill2 { fill: #FF4D19; }
+    .t { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #EDE9DA; }
+    .m { font-family: 'Space Mono', Consolas, 'Courier New', monospace; }
+    .tag { font-size: 10px; fill: #D7F626; }
+    .h1 { font-size: 17.5px; font-weight: 700; }
+    .sub { font-size: 10.5px; fill: #9C9AAE; }
+    .ph { font-size: 10.5px; fill: #D7F626; }
+    .st { font-size: 10.5px; fill: #EDE9DA; }
+    .st2 { font-size: 10.5px; fill: #9C9AAE; }
+    .sum { font-size: 10.5px; fill: #D7F626; }
+    .nm { font-size: 9.5px; fill: #EDE9DA; }
+    .vl { font-size: 9.5px; fill: #9C9AAE; }
+    .cap { font-size: 10px; fill: #9C9AAE; }
+  </style>
+
+  <rect class="bg" width="680" height="340"/>
+
+  <text class="t m tag" x="22" y="20">FIG 01 / FONT SUBSET PIPELINE</text>
+  <text class="t h1" x="22" y="43">5 个 woff2 的来历：扫站点、取字集、再子集化</text>
+  <text class="t sub" x="22" y="62">源 TTF 留在 _build/fonts-src/（合计 18.2 MB），进站的只有按页面实际字符裁出的子集</text>
+
+  <!-- LEFT: steps -->
+  <rect class="pn" x="20" y="76" width="330" height="224"/>
+  <rect class="hd" x="20" y="76" width="330" height="26"/>
+  <text class="t m ph" x="31" y="93">tools/subset-fonts.py</text>
+
+  <text class="t m st" x="31" y="124">① 扫 public/**/*.html + feed.xml</text>
+  <text class="t m st2" x="31" y="142">   以及 main.js、style.css（去注释）</text>
+  <text class="t m st" x="31" y="168">② 字符去重排序 → 得到字集</text>
+  <text class="t m st" x="31" y="194">③ CJK 字符 → Noto Sans SC 子集</text>
+  <text class="t m st" x="31" y="220">④ 纯拉丁（&lt; U+2E80）→ 4 个拉丁体</text>
+  <text class="t m st" x="31" y="246">⑤ fontTools subset → flavor = woff2</text>
+  <text class="t m sum" x="31" y="278">884 字符（CJK 767）→ 5 文件 · 306.1 KB</text>
+
+  <!-- RIGHT: sizes -->
+  <rect class="pn" x="365" y="76" width="295" height="224"/>
+  <rect class="hd" x="365" y="76" width="295" height="26"/>
+  <text class="t m ph" x="376" y="93">输出 / OUTPUT BYTES</text>
+
+  <text class="t m nm" x="376" y="118">noto-sans-sc-var.woff2</text>
+  <text class="t m vl" x="648" y="118" text-anchor="end">256,964</text>
+  <rect class="track" x="376" y="126" width="200" height="4"/>
+  <rect class="fill" x="376" y="126" width="200" height="4"/>
+
+  <text class="t m nm" x="376" y="150">anton-400.woff2</text>
+  <text class="t m vl" x="648" y="150" text-anchor="end">15,528</text>
+  <rect class="track" x="376" y="158" width="200" height="4"/>
+  <rect class="fill2" x="376" y="158" width="12" height="4"/>
+
+  <text class="t m nm" x="376" y="182">archivo-black-400.woff2</text>
+  <text class="t m vl" x="648" y="182" text-anchor="end">12,612</text>
+  <rect class="track" x="376" y="190" width="200" height="4"/>
+  <rect class="fill2" x="376" y="190" width="10" height="4"/>
+
+  <text class="t m nm" x="376" y="214">space-mono-400.woff2</text>
+  <text class="t m vl" x="648" y="214" text-anchor="end">14,136</text>
+  <rect class="track" x="376" y="222" width="200" height="4"/>
+  <rect class="fill2" x="376" y="222" width="11" height="4"/>
+
+  <text class="t m nm" x="376" y="246">space-mono-700.woff2</text>
+  <text class="t m vl" x="648" y="246" text-anchor="end">14,232</text>
+  <rect class="track" x="376" y="254" width="200" height="4"/>
+  <rect class="fill2" x="376" y="254" width="11" height="4"/>
+
+  <text class="t m sum" x="376" y="278">合计 313,472 B = 306.1 KB</text>
+  <text class="t m vl" x="376" y="292">对比源字体 18.2 MB → 1.7%</text>
+
+  <text class="t m cap" x="22" y="326">新增文章后要重跑：扫描的是生成后的页面，模板文案与 aria 文字里的汉字也算数</text>
+</svg>

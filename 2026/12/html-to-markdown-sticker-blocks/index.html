@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post_render 过滤器把渲染结果接回贴纸站的结构。一篇讲清 front-matter、标题 id、代码高亮和插图图注。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/html-to-markdown-sticker-blocks/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post_render 过滤器把渲染结果接回贴纸站的结构。一篇讲清 front-matter、标题 id、代码高亮和插图图注。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/html-to-markdown-sticker-blocks/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="造站日志">
+<meta property="article:tag" content="独立博客">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="CSS">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post_render 过滤器把渲染结果接回贴纸站的结构。一篇讲清 front-matter、标题 id、代码高亮和插图图注。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮","url":"https://molunanli.github.io/hollow-fm/2026/12/html-to-markdown-sticker-blocks/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/html-to-markdown-sticker-blocks/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","Hexo","CSS"],"description":"正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post_render 过滤器把渲染结果接回贴纸站的结构。一篇讲清 front-matter、标题 id、代码高亮和插图图注。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 08 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 08 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.005</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-005</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>把 HTML 正文搬进 Markdown：贴纸<mark>装饰块</mark>与代码高亮</h1>
+        <p class="post-hero__lede">正文转成 Markdown，装饰块保留 HTML，中间用三个纯字符串过滤器把 marked 的输出接回贴纸站的结构。每一步都附上了可以复跑的检查命令。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>造站日志 / <i>独立博客</i></b></div>
+          <div><span>读完需要</span><b>13 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--5"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">MDX</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01目标是「dom-长得一样」，不是「能渲染」"><em>01</em>目标是「DOM 长得一样」，不是「能渲染」</a></li>
+          <li><a href="#02front-matter-要带哪些字段"><em>02</em>front-matter 要带哪些字段</a></li>
+          <li><a href="#03小节标题：-01标题"><em>03</em>小节标题：## <span>01</span>标题</a></li>
+          <li><a href="#04提示框与引用：html-块里不解析-markdown"><em>04</em>提示框与引用：HTML 块里不解析 Markdown</a></li>
+          <li><a href="#05代码高亮：highlight-js-只给类名，窗口得自己补"><em>05</em>代码高亮：highlight.js 只给类名，窗口得自己补</a></li>
+          <li><a href="#06插图：figureize-与-alt-的「编号-·-说明」"><em>06</em>插图：figureize 与 alt 的「编号 · 说明」</a></li>
+          <li><a href="#07目录与复制全文：两个都不能坏"><em>07</em>目录与复制全文：两个都不能坏</a></li>
+          <li><a href="#08校验：别看源码，先确认转义没混进来"><em>08</em>校验：别看源码，先确认转义没混进来</a></li>
+          <li><a href="#09这套写法的边界"><em>09</em>这套写法的边界</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01目标是「dom-长得一样」，不是「能渲染」"><span>01</span>目标是「DOM 长得一样」，不是「能渲染」</h2><p>唯一的真文章《我在空洞里造了一套贴纸系统》在源站 <code>post.html</code> 里是一段完整 HTML：7 个二级小节、2 个代码窗、2 个提示框、1 个引用块、1 张 CSS 画的插图。搬到 Hexo 之后要求只有一个——<strong>打开文章页，屏幕上每个元素的样式、间距、结构都和源站一样</strong>。</p>
+<p>这条路很窄，只有三种写法可选：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>做法</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>整页 HTML</td>
+<td>把 <code>post.html</code> 的正文段原样塞进 md</td>
+<td>目录、修订记录、上下篇还是写死的，等于没迁移</td>
+</tr>
+<tr>
+<td>全部 Markdown</td>
+<td>提示框、代码窗改写为普通 md 语法</td>
+<td>贴纸站的窗口化代码块、带标题的提示框都会丢样式</td>
+</tr>
+<tr>
+<td>正文 Markdown + 装饰块 HTML</td>
+<td>段落、小节、列表、行内代码用 md；<code>.note</code>、<code>.code</code>、<code>blockquote</code>、手绘 figure 留 HTML</td>
+<td>需要在渲染后做一次「接回」</td>
+</tr>
+</tbody></table></div>
+<p>选了第三种。这个决定的代价是必须理解 marked 和 Hexo 的几个边界，好处是正文从此可以用 Markdown 写，而装饰块完整保留了原来那套视觉语法。</p>
+<div class="figure"><div class="figure__box"><img src="/hollow-fm/images/html-to-markdown-sticker-blocks/fig-1.svg" alt="FIG.1 · 渲染管线：源 post.html 拆成 Markdown 正文与保留的 HTML 装饰块，经 marked 渲染后，由 after_post_render 的三个过滤器改写成贴纸站结构"></div><figcaption><b>FIG.1</b>渲染管线：源 post.html 拆成 Markdown 正文与保留的 HTML 装饰块，经 marked 渲染后，由 after_post_render 的三个过滤器改写成贴纸站结构</figcaption></div>
+<h2 id="02front-matter-要带哪些字段"><span>02</span>front-matter 要带哪些字段</h2><p>文章文件放在 <code>source/_posts/sticker-system.md</code>，头部是一段 YAML。这篇文章用到 12 个字段，其中 5 个是贴纸站特有的：</p>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="meta">---</span>
+<span class="attr">title:</span> <span class="string">我在空洞里造了一套贴纸系统</span>
+<span class="attr">title_em:</span> <span class="string">贴纸</span>                 <span class="comment"># 标题里要高亮成 &lt;mark&gt; 的那个词</span>
+<span class="attr">date:</span> <span class="number">2026-09-02 00:00:00</span>
+<span class="attr">updated:</span> <span class="number">2026-12-17 00:00:00</span>
+<span class="attr">revision:</span> <span class="number">3</span>                    <span class="comment"># 只给修订记录，不出现在标题上</span>
+<span class="attr">categories:</span> [<span class="string">设计</span>]
+<span class="attr">tags:</span> [<span class="string">设计</span>, <span class="string">CSS</span>, <span class="string">排版</span>]
+<span class="attr">description:</span> <span class="string">硬边框、实心偏移阴影、胶带与网点……</span>   <span class="comment"># 摘要与 meta description</span>
+<span class="attr">lede:</span> <span class="string">把一个动作游戏官网的视觉语法拆到最小单位……</span>   <span class="comment"># 文章页大标题下那行导语</span>
+<span class="attr">reading_time:</span> <span class="number">14</span>               <span class="comment"># 缺省按字数估（CJK 310 字/分钟）</span>
+<span class="attr">art:</span> <span class="number">1</span>                         <span class="comment"># 封面 CSS 图层编号 1–6</span>
+<span class="attr">glyph:</span> <span class="string">DSN</span>                     <span class="comment"># 封面上的三个字母</span>
+<span class="attr">changelog:</span>
+  <span class="bullet">-</span> <span class="attr">date:</span> <span class="string">&quot;2026-12-17&quot;</span>
+    <span class="attr">level:</span> <span class="string">acid</span>
+    <span class="attr">text:</span> <span class="string">v3</span> <span class="string">——</span> <span class="string">站点迁到</span> <span class="string">Hexo：正文与样式未改……</span>
+<span class="meta">---</span></code></pre></div>
+
+<p>看字段就知道模板怎么工作：<code>title_em</code> 在模板里被 <code>page.title.split(title_em).join(&#39;&lt;mark&gt;…&lt;/mark&gt;&#39;)</code> 处理；<code>art</code> 和 <code>glyph</code> 拼出 CSS 封面（<code>art art--1</code> + <code>glyph</code>）；<code>changelog</code> 数组直接变成文章页底部那块面板。</p>
+<h2 id="03小节标题：-01标题"><span>03</span>小节标题：<code>## &lt;span&gt;01&lt;/span&gt;标题</code></h2><p>贴纸站的二级标题都带一个空心编号，写法是 Markdown 标题里嵌一段 HTML：</p>
+<div class="code"><div class="code__hd"><b>MARKDOWN</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="section">## <span class="language-xml"><span class="tag">&lt;<span class="name">span</span>&gt;</span></span>01<span class="language-xml"><span class="tag">&lt;/<span class="name">span</span>&gt;</span></span>为什么是贴纸，不是卡片</span></code></pre></div>
+
+<p>这行本身没问题，问题出在 Hexo 的两个默认行为叠加：</p>
+<ol>
+<li><code>headerIds: true</code> + <code>modifyAnchors: 1</code>：marked 会给 h2 生成 <code>id</code>，并把标题文本后面的非 ASCII 字符也编进 id——最终得到 <code>id=&quot;01为什么是贴纸，不是卡片&quot;</code>；</li>
+<li>marked 还会在每个标题后面插入一个空的锚点链接：<code>&lt;a class=&quot;headerlink&quot; title=&quot;…&quot;&gt;&lt;/a&gt;</code>。</li>
+</ol>
+<p>第二个最麻烦：它被插在标题开头，把 <code>&lt;span&gt;01&lt;/span&gt;</code> 往外顶，页面上虽然看不出来，但 TOC 的 helper 靠「标题以 <code>&lt;span&gt;</code> 开头」来判断编号，顿时一个都抓不到。解决方式是渲染后过滤器里的一行正则：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">function</span> <span class="title function_">stripHeaderLinks</span>(<span class="params">html</span>) &#123;
+  <span class="keyword">return</span> <span class="title class_">String</span>(html).<span class="title function_">replace</span>(
+    <span class="regexp">/&lt;a href=&quot;#[^&quot;]*&quot; class=&quot;headerlink&quot; title=&quot;[^&quot;]*&quot;&gt;&lt;\/a&gt;/g</span>, <span class="string">&#x27;&#x27;</span>);
+&#125;</code></pre></div>
+
+<p>删之后 h2 变成干净的 <code>&lt;h2 id=&quot;01为什么是贴纸，不是卡片&quot;&gt;&lt;span&gt;01&lt;/span&gt;为什么是贴纸，不是卡片&lt;/h2&gt;</code>。<code>id</code> 带中文不好看但是合法，浏览器锚点跳转、TOC 的 <code>href=&quot;#01为什么是贴纸，不是卡片&quot;</code> 都实测可用。</p>
+<div class="note">
+  <b>提醒</b>
+  <p>如果中文 id 让你不舒服，可以在 marked 配置里把 <code>modifyAnchors</code> 改成 0 再自己写 id，但那样每一节标题都要手写 <code>&#123;#s1&#125;</code>，改标题时还得改锚。这里选的是保留生成器给的 id。</p>
+</div>
+
+<h2 id="04提示框与引用：html-块里不解析-markdown"><span>04</span>提示框与引用：HTML 块里不解析 Markdown</h2><p>提示框在 md 里是这样一块 HTML，顶格写：</p>
+<div class="code"><div class="code__hd"><b>HTML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;note note--warn&quot;</span>&gt;</span>
+  <span class="tag">&lt;<span class="name">b</span>&gt;</span>注意<span class="tag">&lt;/<span class="name">b</span>&gt;</span>
+  <span class="tag">&lt;<span class="name">p</span>&gt;</span>过冲曲线不要用在文字元素上。带 <span class="tag">&lt;<span class="name">code</span>&gt;</span>text-stroke<span class="tag">&lt;/<span class="name">code</span>&gt;</span> 的空心大字一旦过冲，描边会在亚像素上抖动。<span class="tag">&lt;/<span class="name">p</span>&gt;</span>
+<span class="tag">&lt;/<span class="name">div</span>&gt;</span></code></pre></div>
+
+<p>渲染后它原样进了页面，<code>.note</code> 的米色底、黑边、实心阴影全在。但有一个必须知道的边界：<strong>CommonMark 规定 HTML 块内部不再解析 Markdown</strong>。也就是说在 <code>&lt;div class=&quot;note&quot;&gt;</code> 里写 <code>**加粗**</code> 会原样显示两对星号，写 <code>1. xxx</code> 只会变成一行普通文字。提示框里要加粗就写 <code>&lt;b&gt;</code> 或 <code>&lt;strong&gt;</code>，要行内代码就写 <code>&lt;code&gt;</code>，要列表或表格就拆出去。</p>
+<p>引用块同理，手写 HTML 才能带上源站的作者署名行：</p>
+<div class="code"><div class="code__hd"><b>HTML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="tag">&lt;<span class="name">blockquote</span>&gt;</span>
+  <span class="tag">&lt;<span class="name">p</span>&gt;</span>规则的价值不在于它能生成多少种样式，而在于它能替你否决掉多少种。<span class="tag">&lt;/<span class="name">p</span>&gt;</span>
+  <span class="tag">&lt;<span class="name">cite</span>&gt;</span>— 写在贴纸系统 v2 的第一行注释<span class="tag">&lt;/<span class="name">cite</span>&gt;</span>
+<span class="tag">&lt;/<span class="name">blockquote</span>&gt;</span></code></pre></div>
+
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/html-to-markdown-sticker-blocks/new-post-note.webp" alt="FIG.4 · 渲染后的「提醒」提示框：编号胶囊、文字、边框与阴影都来自原来的 .note 样式"></div><figcaption><b>FIG.4</b>渲染后的「提醒」提示框：编号胶囊、文字、边框与阴影都来自原来的 .note 样式</figcaption></div>
+<h2 id="05代码高亮：highlight-js-只给类名，窗口得自己补"><span>05</span>代码高亮：highlight.js 只给类名，窗口得自己补</h2><p>源站的代码块不是普通的 <code>&lt;pre&gt;</code>，而是一个「窗口」：深色标题栏、语言名、三个小圆点、正文区：</p>
+<div class="code"><div class="code__hd"><b>HTML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;code&quot;</span>&gt;</span>
+  <span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&quot;code__hd&quot;</span>&gt;</span><span class="tag">&lt;<span class="name">b</span>&gt;</span>TOKENS.CSS<span class="tag">&lt;/<span class="name">b</span>&gt;</span><span class="tag">&lt;<span class="name">span</span> <span class="attr">class</span>=<span class="string">&quot;sep&quot;</span> <span class="attr">aria-hidden</span>=<span class="string">&quot;true&quot;</span>&gt;</span><span class="tag">&lt;<span class="name">i</span>&gt;</span><span class="tag">&lt;/<span class="name">i</span>&gt;</span><span class="tag">&lt;<span class="name">i</span>&gt;</span><span class="tag">&lt;/<span class="name">i</span>&gt;</span><span class="tag">&lt;<span class="name">i</span>&gt;</span><span class="tag">&lt;/<span class="name">i</span>&gt;</span><span class="tag">&lt;/<span class="name">span</span>&gt;</span><span class="tag">&lt;/<span class="name">div</span>&gt;</span>
+<span class="tag">&lt;<span class="name">pre</span>&gt;</span><span class="tag">&lt;<span class="name">code</span>&gt;</span>…<span class="tag">&lt;/<span class="name">code</span>&gt;</span><span class="tag">&lt;/<span class="name">pre</span>&gt;</span>
+<span class="tag">&lt;/<span class="name">div</span>&gt;</span></code></pre></div>
+
+<p>这套结构在 Markdown 里写一次就够麻烦，写两次更没人愿意。所以围栏代码块必须由渲染管线生成。Hexo 的配置先调成这样：</p>
+<div class="code"><div class="code__hd"><b>YAML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="attr">highlight:</span>
+  <span class="attr">enable:</span> <span class="literal">true</span>
+  <span class="attr">line_number:</span> <span class="literal">false</span>
+  <span class="attr">wrap:</span> <span class="literal">false</span>
+  <span class="attr">hljs:</span> <span class="literal">false</span></code></pre></div>
+
+<p><code>wrap: false</code> 让它不输出 <code>&lt;div class=&quot;highlight&quot;&gt;</code> 那层表格结构，<code>hljs: false</code> 让它不输出 <code>hljs-</code> 前缀的类名——输出是最朴素的：</p>
+<div class="code"><div class="code__hd"><b>HTML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="tag">&lt;<span class="name">pre</span>&gt;</span><span class="tag">&lt;<span class="name">code</span> <span class="attr">class</span>=<span class="string">&quot;highlight css&quot;</span>&gt;</span><span class="tag">&lt;<span class="name">span</span> <span class="attr">class</span>=<span class="string">&quot;keyword&quot;</span>&gt;</span>:root<span class="tag">&lt;/<span class="name">span</span>&gt;</span> &#123;
+  <span class="tag">&lt;<span class="name">span</span> <span class="attr">class</span>=<span class="string">&quot;function&quot;</span>&gt;</span>--shadow-x<span class="tag">&lt;/<span class="name">span</span>&gt;</span>: <span class="tag">&lt;<span class="name">span</span> <span class="attr">class</span>=<span class="string">&quot;number&quot;</span>&gt;</span>6px<span class="tag">&lt;/<span class="name">span</span>&gt;</span>;
+&#125;<span class="tag">&lt;/<span class="name">code</span>&gt;</span><span class="tag">&lt;/<span class="name">pre</span>&gt;</span></code></pre></div>
+
+<p>类名有了，但「窗口」没有，而且贴纸站的 <code>style.css</code> 里根本没有这些类的配色规则（没有默认主题 CSS 兜底）。于是在 <code>filters.js</code> 里加第二个过滤器，把 <code>&lt;pre&gt;&lt;code class=&quot;highlight xxx&quot;&gt;</code> 包进 <code>.code / .code__hd</code>：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">function</span> <span class="title function_">wrapCodeWindows</span>(<span class="params">html</span>) &#123;
+  <span class="keyword">return</span> <span class="title class_">String</span>(html).<span class="title function_">replace</span>(
+    <span class="regexp">/&lt;pre&gt;&lt;code class=&quot;highlight(?: ([a-zA-Z0-9+#_.-]+))?&quot;&gt;([\s\S]*?)&lt;\/code&gt;&lt;\/pre&gt;/g</span>,
+    <span class="keyword">function</span> (<span class="params">m, lang, inner</span>) &#123;
+      <span class="keyword">const</span> label = lang ? lang.<span class="title function_">toUpperCase</span>() : <span class="string">&#x27;CODE&#x27;</span>;
+      <span class="keyword">return</span> <span class="string">&#x27;&lt;div class=&quot;code&quot;&gt;&lt;div class=&quot;code__hd&quot;&gt;&lt;b&gt;&#x27;</span> + label + <span class="string">&#x27;&lt;/b&gt;&#x27;</span> +
+        <span class="string">&#x27;&lt;span class=&quot;sep&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&lt;/div&gt;&#x27;</span> +
+        <span class="string">&#x27;&lt;pre&gt;&lt;code&gt;&#x27;</span> + inner + <span class="string">&#x27;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&#x27;</span>;
+    &#125;);
+&#125;</code></pre></div>
+
+<p>再在 <code>style.css</code> 末尾补 8 条颜色映射，把 highlight.js 的关键词、字符串、数字、函数名接到贴纸站的调色板上：</p>
+<div class="code"><div class="code__hd"><b>CSS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="selector-class">.code</span> <span class="selector-class">.comment</span>, <span class="selector-class">.code</span> <span class="selector-class">.quote</span>&#123; <span class="attribute">color</span>:<span class="number">#7D7D92</span>; <span class="attribute">font-style</span>:italic; &#125;
+<span class="selector-class">.code</span> <span class="selector-class">.keyword</span>, <span class="selector-class">.code</span> <span class="selector-class">.selector-tag</span>, <span class="selector-class">.code</span> <span class="selector-class">.meta</span>&#123; <span class="attribute">color</span>:<span class="built_in">var</span>(--grape); &#125;
+<span class="selector-class">.code</span> <span class="selector-class">.string</span>, <span class="selector-class">.code</span> <span class="selector-class">.regexp</span>, <span class="selector-class">.code</span> <span class="selector-class">.addition</span>&#123; <span class="attribute">color</span>:<span class="built_in">var</span>(--acid); &#125;
+<span class="selector-class">.code</span> <span class="selector-class">.number</span>, <span class="selector-class">.code</span> <span class="selector-class">.literal</span>, <span class="selector-class">.code</span> <span class="selector-class">.attr</span>&#123; <span class="attribute">color</span>:<span class="built_in">var</span>(--flare); &#125;
+<span class="selector-class">.code</span> <span class="selector-class">.function</span>, <span class="selector-class">.code</span> <span class="selector-class">.title</span>, <span class="selector-class">.code</span> <span class="selector-class">.property</span>, <span class="selector-class">.code</span> <span class="selector-class">.built_in</span>&#123; <span class="attribute">color</span>:<span class="built_in">var</span>(--holo); &#125;
+<span class="selector-class">.code</span> <span class="selector-class">.tag</span>, <span class="selector-class">.code</span> <span class="selector-class">.name</span>, <span class="selector-class">.code</span> <span class="selector-class">.params</span>, <span class="selector-class">.code</span> <span class="selector-class">.variable</span>&#123; <span class="attribute">color</span>:<span class="number">#D5D3E2</span>; &#125;</code></pre></div>
+
+<p>注意一个顺序问题：手写的 <code>&lt;div class=&quot;code&quot;&gt;</code>（像上面那个 TOKENS.CSS 的例子）不会被这个正则匹配到——它找的是 <code>&lt;pre&gt;&lt;code class=&quot;highlight…&quot;&gt;</code>——所以能原样保留，两种写法可以共存。</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/html-to-markdown-sticker-blocks/new-post-code.webp" alt="FIG.3 · 代码窗：语言名 TOKENS.CSS、右上角三个小圆点、关键字紫色、变量名青色、数字橙色，都是过滤器加配色映射的结果"></div><figcaption><b>FIG.3</b>代码窗：语言名 TOKENS.CSS、右上角三个小圆点、关键字紫色、变量名青色、数字橙色，都是过滤器加配色映射的结果</figcaption></div>
+<h2 id="06插图：figureize-与-alt-的「编号-·-说明」"><span>06</span>插图：figureize 与 alt 的「编号 · 说明」</h2><p>源站那张 CSS 画的插图是手写的 <code>&lt;div class=&quot;figure&quot;&gt;</code>。迁移之后需要插图的不只是它，还有这个系列 20 多张截图。如果每张都手写一遍 figure 的 HTML，写作体验会很糟。所以约定：<strong>Markdown 里只写一行图片</strong>，剩下的交给第三个过滤器。</p>
+<div class="code"><div class="code__hd"><b>MARKDOWN</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>![<span class="string">FIG.1 · 位移与阴影的同步：向左上移动 4px 的同时，右下阴影增长 4px</span>](<span class="link">images/design/fig-1.svg</span>)</code></pre></div>
+
+<p><code>figureize()</code> 认 <code>&lt;p&gt;&lt;img&gt;&lt;/p&gt;</code> 这种单独成段的图片，把 <code>alt</code> 按「空格-中点-空格」切成两半：前半当粗体编号（<code>&lt;b&gt;FIG.1&lt;/b&gt;</code>），后半当图注文字。框体分两种：</p>
+<ul>
+<li>来源以 <code>.svg</code> 结尾的，放进 <code>.figure__box</code>（<code>aspect-ratio: 16/8</code>，所以手写 SVG 的 <code>viewBox</code> 定为 <code>0 0 680 340</code>）；</li>
+<li>其他（png、webp 截图）放进 <code>.figure__shot</code>，只加边框、不裁切、宽度 100%。</li>
+</ul>
+<p>图片地址不用操心前缀：marked 的 <code>prependRoot: true</code> 会把 <code>images/…</code> 补成 <code>/hollow-fm/images/…</code>，这是第 3 篇里说过的少数有工具兜着的路径。</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/html-to-markdown-sticker-blocks/new-post-figure.webp" alt="FIG.5 · 一张手写 SVG 被包进 .figure__box：16:8 的图框、硬边、外面的米色图注条，编号 FIG.1 在左"></div><figcaption><b>FIG.5</b>一张手写 SVG 被包进 .figure__box：16:8 的图框、硬边、外面的米色图注条，编号 FIG.1 在左</figcaption></div>
+<p>剩下的就是图片本体：这个系列的 24 张截图与样张统一转成 WebP（quality 84），1440 宽的整页截图每张 30–75 KB；按元素裁剪的局部图保持原始尺寸，从 6 KB 到 52 KB 不等，合计不到 1 MB。全部放在 <code>source/images/&lt;slug&gt;/</code> 下，与文章 slug 同名，一眼能对上。</p>
+<h2 id="07目录与复制全文：两个都不能坏"><span>07</span>目录与复制全文：两个都不能坏</h2><p><strong>目录</strong>的 helper 前面提过：扫渲染结果里的 h2，抓 <code>id</code> 和 <code>&lt;span&gt;</code> 里的编号，输出 <code>&lt;li&gt;&lt;a href=&quot;#id&quot;&gt;&lt;em&gt;01&lt;/em&gt;标题&lt;/a&gt;&lt;/li&gt;</code>。结构简单，但依赖两个前提——<code>headerlink</code> 已被剥离、标题结构没被改动。任一前提被破坏，目录就是空的；实测时它真的空过一次。</p>
+<p><strong>复制全文</strong>是源站 <code>main.js</code> 里一个按钮的行为：点 <code>#copyPost</code>，把 <code>.article__body</code> 的纯文本写进剪贴板，按钮文字短暂变成「已复制」。迁移时这个按钮的 id、class 和位置都原样保留在 <code>post.ejs</code> 里，<code>main.js</code> 原封不动搬过来，所以行为自动还在——资产原样搬的红利之一。</p>
+<p><strong>修订记录</strong>则是新加的结构化字段，三篇文章里读起来像日志：</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/html-to-markdown-sticker-blocks/new-post-changelog.webp" alt="FIG.6 · 修订记录面板：3 次修订，日期与 v 编号在左，说明在右，行间虚线分隔"></div><figcaption><b>FIG.6</b>修订记录面板：3 次修订，日期与 v 编号在左，说明在右，行间虚线分隔</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/html-to-markdown-sticker-blocks/new-post-hero.webp" alt="FIG.2 · 文章页头部：FILE-001、v3 · 12.17、四格元信息（作者 / 栏目 / 时长 / 修订）和右侧 CSS 封面全部来自模板字段"></div><figcaption><b>FIG.2</b>文章页头部：FILE-001、v3 · 12.17、四格元信息（作者 / 栏目 / 时长 / 修订）和右侧 CSS 封面全部来自模板字段</figcaption></div>
+<h2 id="08校验：别看源码，先确认转义没混进来"><span>08</span>校验：别看源码，先确认转义没混进来</h2><p>改完过滤器之后，验证很容易写成这样：<code>grep -c &#39;class=&quot;figure&quot;&#39; 输出.html</code>，得到数字就以为成了。这个检查不可靠：如果过滤器没生效、整段 HTML 被转义成文本，源码里照样能搜到 <code>class=&quot;figure&quot;</code> 几个字，只是页面显示的是源码。</p>
+<p>更稳的检查是看三件事「数量对不对、结构对不对、有没有被转义」：</p>
+<div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>f=public/2026/09/sticker-system/index.html
+grep -o <span class="string">&#x27;class=&quot;note&#x27;</span> <span class="string">&quot;<span class="variable">$f</span>&quot;</span>      | <span class="built_in">wc</span> -l   <span class="comment"># 2  提示框在</span>
+grep -o <span class="string">&#x27;class=&quot;code&quot;&#x27;</span> <span class="string">&quot;<span class="variable">$f</span>&quot;</span>     | <span class="built_in">wc</span> -l   <span class="comment"># 2  代码窗在</span>
+grep -o <span class="string">&#x27;class=&quot;figure&quot;&#x27;</span> <span class="string">&quot;<span class="variable">$f</span>&quot;</span>   | <span class="built_in">wc</span> -l   <span class="comment"># 1  插图在</span>
+grep -o <span class="string">&#x27;headerlink&#x27;</span> <span class="string">&quot;<span class="variable">$f</span>&quot;</span>       | <span class="built_in">wc</span> -l   <span class="comment"># 0  空锚点已剥</span>
+grep -o <span class="string">&#x27;&amp;lt;div&#x27;</span> <span class="string">&quot;<span class="variable">$f</span>&quot;</span>          | <span class="built_in">wc</span> -l   <span class="comment"># 0  没有 HTML 被当成文本展示</span>
+grep -o <span class="string">&#x27;&amp;#34;&#x27;</span> <span class="string">&quot;<span class="variable">$f</span>&quot;</span>            | <span class="built_in">wc</span> -l   <span class="comment"># 0  EJS 没有把引号转义</span></code></pre></div>
+
+<p>这套数字对上之后，最终确认仍然交给浏览器：1440 与 390 两档截图、控制台 0 错误、字体 5&#x2F;5——这些数据下一篇再展开。</p>
+<h2 id="09这套写法的边界"><span>09</span>这套写法的边界</h2><p>写 Markdown 加 HTML 的组合很顺手，但它有三条边界要认：</p>
+<ol>
+<li><strong>HTML 块里不解析 Markdown</strong>，上面说过。提示框只放一句加粗和一两个 <code>&lt;code&gt;</code>；要放列表，就把 <code>&lt;/div&gt;</code> 关掉另起 md 列表。</li>
+<li><strong>HTML 块必须顶格。</strong> 行首 4 个空格会被解释成缩进代码块，整块原样显示成源码；<code>&lt;div class=&quot;note&quot;&gt;</code> 顶格、内部两格缩进是安全写法。</li>
+<li><strong>手写链接必须带 <code>/hollow-fm/</code> 前缀。</strong> 图片路径由 <code>prependRoot</code> 兜着，但 md 里手写的 <code>&lt;a href=&quot;…&quot;&gt;</code> 没有；需要站内互链时，下次考虑在 <code>after_post_render</code> 里再加一个把根相对链接补前缀的过滤器。</li>
+</ol>
+<p>后面几篇会把这个系列本身当作测试样本：7 篇文章、7 张手写 SVG、24 张截图与样张全部走同一条管线进来，正好检验这套约定在真实写作量下会不会出问题。</p>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/">独立博客</a>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+              <a class="chip" href="/hollow-fm/tags/CSS/">CSS</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/subpath-deploy-traps/"><span>上一篇</span><b>子路径部署的坑：/hollow-fm/ 下的资源、字体与链接</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/self-hosted-fonts-subset/"><span>下一篇</span><b>字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的）</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · 独立博客 / Hexo</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/launch-checklist-and-retro/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.008</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>上线检查清单与复盘：这次迁移踩过的 7 个坑</h3>
+    <p>七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo +…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/one-command-deploy-github-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DEP</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.007</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</h3>
+    <p>从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 p…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 CSS 字体" href="/hollow-fm/2026/12/self-hosted-fonts-subset/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--6"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">FNT</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.006</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>字体自托管：从 Google Fonts 到 5 个 woff2（306 KB 是怎么来的）</h3>
+    <p>四族字体、五个 woff2：迁移当天 313,472 字节，写完 7 篇后重跑变 384,348 字节。从 18.2…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">CSS</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>

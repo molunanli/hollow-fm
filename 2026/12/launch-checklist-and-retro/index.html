@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上线检查清单与复盘：这次迁移踩过的 7 个坑 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo + GitHub Pages 的全部 lessons learned 写清楚。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/launch-checklist-and-retro/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="上线检查清单与复盘：这次迁移踩过的 7 个坑 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo + GitHub Pages 的全部 lessons learned 写清楚。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/launch-checklist-and-retro/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="造站日志">
+<meta property="article:tag" content="独立博客">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="GitHub Pages">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="上线检查清单与复盘：这次迁移踩过的 7 个坑 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo + GitHub Pages 的全部 lessons learned 写清楚。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"上线检查清单与复盘：这次迁移踩过的 7 个坑","url":"https://molunanli.github.io/hollow-fm/2026/12/launch-checklist-and-retro/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/launch-checklist-and-retro/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"造站日志","keywords":["独立博客","Hexo","GitHub Pages"],"description":"七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo + GitHub Pages 的全部 lessons learned 写清楚。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 08 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 08 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.008</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-008</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>上线检查清单与复盘：这次迁移踩过的 <mark>7 个坑</mark></h1>
+        <p class="post-hero__lede">七道门禁，七个真踩过的坑，一张迁移前后的数字对照表。前六篇讲怎么做，这一篇讲哪里会坏、怎么发现、以及还剩什么没做。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>造站日志 / <i>独立博客</i></b></div>
+          <div><span>读完需要</span><b>14 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01七道门禁"><em>01</em>七道门禁</a></li>
+          <li><a href="#02坑-1：主题脚本不能包成-module-exports"><em>02</em>坑 1：主题脚本不能包成 module.exports</a></li>
+          <li><a href="#03坑-2：ejs-把属性里的引号转义了"><em>03</em>坑 2：EJS 把属性里的引号转义了</a></li>
+          <li><a href="#04坑-3：中文标题-id-与-headerlink-空锚点"><em>04</em>坑 3：中文标题 id 与 headerlink 空锚点</a></li>
+          <li><a href="#05坑-4：yaml-把-start-date-读成了-date-对象"><em>05</em>坑 4：YAML 把 start_date 读成了 Date 对象</a></li>
+          <li><a href="#06坑-5：highlight-js-只给类名，不给「窗口」"><em>06</em>坑 5：highlight.js 只给类名，不给「窗口」</a></li>
+          <li><a href="#07坑-6：少一个-category-ejs-就少一个路由"><em>07</em>坑 6：少一个 category.ejs 就少一个路由</a></li>
+          <li><a href="#08坑-7：推送成功后的-404，和-404-页自己的报错"><em>08</em>坑 7：推送成功后的 404，和 404 页自己的报错</a></li>
+          <li><a href="#09还没做完的清单"><em>09</em>还没做完的清单</a></li>
+          <li><a href="#10迁移前后：数字对照与移动端"><em>10</em>迁移前后：数字对照与移动端</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01七道门禁"><span>01</span>七道门禁</h2><p>迁移完成的标志不是「本地能打开」，而是这七项同时为真。顺序有讲究：前一道不过，不进入下一道——否则后面的检查会在一堆噪声里变得毫无意义。</p>
+<div class="figure"><div class="figure__box"><img src="/hollow-fm/images/launch-checklist-and-retro/fig-1.svg" alt="FIG.1 · 上线检查清单：七道门禁依次是首页含最新文章、站内链接前缀、渲染后装饰块、字体加载、两端无溢出、构建确定、线上可访问"></div><figcaption><b>FIG.1</b>上线检查清单：七道门禁依次是首页含最新文章、站内链接前缀、渲染后装饰块、字体加载、两端无溢出、构建确定、线上可访问</figcaption></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>门禁</th>
+<th>具体做法</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>首页含最新文章</td>
+<td>generate 日志 + <code>grep slug public/index.html</code></td>
+<td>通过（首次 23 files）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>站内链接前缀</td>
+<td>扫 <code>(href|src)=&quot;/…&quot;</code> 不含 <code>/hollow-fm/</code> 的条数</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>渲染后装饰块</td>
+<td><code>.note</code> ×2、<code>.code</code> ×2、<code>.figure</code> 都在；<code>&amp;#34;</code> 为 0</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>4</td>
+<td>字体加载</td>
+<td><code>document.fonts</code> 5 个 FontFace 全 loaded</td>
+<td>5&#x2F;5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>两端无溢出</td>
+<td>1440 与 390 两档逐页量 <code>scrollWidth</code></td>
+<td>0 处溢出</td>
+</tr>
+<tr>
+<td>6</td>
+<td>构建确定</td>
+<td>二次 generate 后 <code>diff -rq</code></td>
+<td>0 差异</td>
+</tr>
+<tr>
+<td>7</td>
+<td>线上可访问</td>
+<td>7 个路由 HTTP 状态码 + 控制台错误数</td>
+<td>7 条符合预期</td>
+</tr>
+</tbody></table></div>
+<h2 id="02坑-1：主题脚本不能包成-module-exports"><span>02</span>坑 1：主题脚本不能包成 module.exports</h2><p><strong>症状。</strong> 模板渲染直接报错：<code>hollow_posts is not defined</code>；换成别的页面又报 <code>hollow_tags is not defined</code>、<code>hollow_card is not defined</code>。报错点全在 <code>.ejs</code> 模板里，看起来像是 helper 名字写错了。</p>
+<p><strong>原因。</strong> <code>themes/hollow/scripts/helpers.js</code> 一开始被我写成了 CommonJS 的风格：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="comment">// 错误写法：Hexo 会执行这个文件，但不会把导出的函数当成注册</span>
+<span class="variable language_">module</span>.<span class="property">exports</span> = <span class="keyword">function</span> (<span class="params">hexo</span>) &#123;
+  hexo.<span class="property">extend</span>.<span class="property">helper</span>.<span class="title function_">register</span>(<span class="string">&#x27;hollow_posts&#x27;</span>, <span class="keyword">function</span> (<span class="params"></span>) &#123; … &#125;);
+&#125;;</code></pre></div>
+
+<p>Hexo 加载 <code>scripts/</code> 下的文件时，直接执行文件体，<code>hexo</code> 是注入的全局变量。写成导出函数时，文件执行完什么都没注册，Hexo 也不报错——报错要等到真正渲染模板、找不到 helper 才出现。</p>
+<p><strong>修法。</strong> 顶层直接注册，不包函数、不导出：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>hexo.<span class="property">extend</span>.<span class="property">helper</span>.<span class="title function_">register</span>(<span class="string">&#x27;hollow_posts&#x27;</span>, <span class="keyword">function</span> (<span class="params"></span>) &#123;
+  <span class="keyword">return</span> <span class="title function_">sortedPosts</span>();
+&#125;);</code></pre></div>
+
+<div class="note">
+  <b>提醒</b>
+  <p>同一个目录下的 <code>filters.js</code> 也是同一套规则：顶层直接 <code>hexo.extend.filter.register('after_post_render', fn)</code>。如果哪个 helper 一直「未定义」，先看它是不是被包在函数里没执行。</p>
+</div>
+
+<h2 id="03坑-2：ejs-把属性里的引号转义了"><span>03</span>坑 2：EJS 把属性里的引号转义了</h2><p><strong>症状。</strong> 页面肉眼看不出来，但产物里到处是 <code>aria-current=&amp;#34;page&amp;#34;</code>、<code>class=&amp;#34;is-active&amp;#34;</code>、<code>class=&amp;#34;is-now&amp;#34;</code>。浏览器把属性值解析成了带引号的字符串，于是导航高亮、归档年份的当前态、相关样式全部失效——而且页面不报错。</p>
+<p><strong>原因。</strong> EJS 的 <code>&lt;%= %&gt;</code> 是「输出并对 HTML 转义」，双引号被转成 <code>&amp;#34;</code>。我的模板写成了：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;!-- 错误：等号会转义引号 --&gt;
+&lt;a href=&quot;&lt;%= url_for(&#x27;/archives/&#x27;) %&gt;&quot; &lt;%= nav === &#x27;archive&#x27; ? &#x27;aria-current=&quot;page&quot;&#x27; : &#x27;&#x27; %&gt;&gt;</code></pre></div>
+
+<p><strong>修法。</strong> 凡是拼接「属性片段」或「已经安全的 HTML」，一律用 <code>&lt;%- %&gt;</code>：</p>
+<div class="code"><div class="code__hd"><b>EJS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>&lt;% const cur = key =&gt; nav === key ? &#x27; aria-current=&quot;page&quot;&#x27; : &#x27;&#x27;; %&gt;
+&lt;a href=&quot;&lt;%= url_for(&#x27;/archives/&#x27;) %&gt;&quot;&lt;%- cur(&#x27;archive&#x27;) %&gt;&gt;归档&lt;/a&gt;</code></pre></div>
+
+<p>修完后在产物里搜 <code>&amp;#34;</code>，全部为 0。这个检查后来放进了每篇文章的验收命令里。</p>
+<h2 id="04坑-3：中文标题-id-与-headerlink-空锚点"><span>04</span>坑 3：中文标题 id 与 headerlink 空锚点</h2><p><strong>症状。</strong> 文章页目录是空的。真实文章的 h2 是 <code>## &lt;span&gt;01&lt;/span&gt;标题</code>，按理应该被抓出 7 条，结果一条都没有。</p>
+<p><strong>原因。</strong> 两个 Hexo 默认行为叠在一起：</p>
+<ol>
+<li><code>marked</code> 配置 <code>headerIds: true</code>、<code>modifyAnchors: 1</code>：会生成中文 id，<code>id=&quot;01为什么是贴纸，不是卡片&quot;</code>；</li>
+<li>每个标题前被插入一个空的 <code>&lt;a class=&quot;headerlink&quot; title=&quot;…&quot;&gt;&lt;/a&gt;</code>，把 <code>h2</code> 里原本开头的 <code>&lt;span&gt;</code> 顶到了后面。</li>
+</ol>
+<p><code>hollow_toc()</code> 的匹配规则是「h2 标签内以 <code>&lt;span&gt;</code> 开头才算编号标题」，被 headerlink 一插就全部不匹配。</p>
+<p><strong>修法。</strong> 在 <code>after_post_render</code> 过滤器里先剥掉 headerlink（正则见第 4 篇），再让目录 helper 从 <code>&lt;span&gt;</code> 里取编号。修完目录正常输出 7 条 <code>&lt;li&gt;&lt;a href=&quot;#01…&quot;&gt;&lt;em&gt;01&lt;/em&gt;标题&lt;/a&gt;&lt;/li&gt;</code>。</p>
+<h2 id="05坑-4：yaml-把-start-date-读成了-date-对象"><span>05</span>坑 4：YAML 把 start_date 读成了 Date 对象</h2><p><strong>症状。</strong> 首页 hero 的「天广播」显示 <code>NaN</code>。关于页同样的数字也是 <code>NaN</code>。</p>
+<p><strong>原因。</strong> <code>_config.yml</code> 里写 <code>start_date: 2023-08-14</code>，YAML 解析器把它当成日期，<code>theme.start_date</code> 拿到的是 <code>Date</code> 实例，不是字符串。helper 里的写法是：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="comment">// 错误：Date 对象拼上 &#x27;T00:00…&#x27; 会得到 Invalid Date</span>
+<span class="keyword">const</span> t = <span class="keyword">new</span> <span class="title class_">Date</span>(<span class="title class_">String</span>(raw) + <span class="string">&#x27;T00:00:00+08:00&#x27;</span>).<span class="title function_">getTime</span>();</code></pre></div>
+
+<p><strong>修法。</strong> 显式判断类型：</p>
+<div class="code"><div class="code__hd"><b>JS</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="keyword">const</span> t = raw <span class="keyword">instanceof</span> <span class="title class_">Date</span>
+  ? raw.<span class="title function_">getTime</span>()
+  : <span class="keyword">new</span> <span class="title class_">Date</span>(<span class="title class_">String</span>(raw) + <span class="string">&#x27;T00:00:00+08:00&#x27;</span>).<span class="title function_">getTime</span>();</code></pre></div>
+
+<p>修完显示 1221 天（2023-08-14 → 2026-12-17，按上海时区的日历日取整天差）。中间还补救了一次：第一版改完虽然不显示 <code>NaN</code> 了，但计数会在每天早上 8 点（UTC 零点）突然多一天——因为 YAML 给的 Date 是 UTC 零点；最后统一改成用北京时间的「今天」和开播日相减。</p>
+<h2 id="06坑-5：highlight-js-只给类名，不给「窗口」"><span>06</span>坑 5：highlight.js 只给类名，不给「窗口」</h2><p><strong>症状。</strong> 迁移后第一版文章里，代码块是一块没有颜色、没有标题栏的 <code>&lt;pre&gt;</code>。而贴纸站的代码块是带语言名和三个小圆点的窗口。</p>
+<p><strong>原因。</strong> 配置成 <code>hljs: false, wrap: false</code> 之后，Hexo 输出的是原生 highlight.js 类名：</p>
+<div class="code"><div class="code__hd"><b>HTML</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code><span class="tag">&lt;<span class="name">pre</span>&gt;</span><span class="tag">&lt;<span class="name">code</span> <span class="attr">class</span>=<span class="string">&quot;highlight js&quot;</span>&gt;</span><span class="tag">&lt;<span class="name">span</span> <span class="attr">class</span>=<span class="string">&quot;keyword&quot;</span>&gt;</span>const<span class="tag">&lt;/<span class="name">span</span>&gt;</span> …<span class="tag">&lt;/<span class="name">code</span>&gt;</span><span class="tag">&lt;/<span class="name">pre</span>&gt;</span></code></pre></div>
+
+<p>窗口结构 <code>.code / .code__hd</code> 完全没有；而且因为本站没有带默认主题 CSS，<code>.keyword</code>、<code>.string</code> 这些类也没有任何颜色规则。更隐蔽的是：源站的手写代码块和它长得完全不一样，但浏览器不会报错，只是样式全丢。</p>
+<p><strong>修法。</strong> 两步。过滤器 <code>wrapCodeWindows</code> 把围栏代码块包进窗口（第 4 篇有完整代码）；<code>style.css</code> 末尾补 8 条类名映射，把注释、关键字、字符串、数字、函数名接到贴纸站的灰、紫、黄绿、橙、青上。改完用一篇临时测试文章 <code>tmp-test-code.md</code> 验证输出，确认无误后删除。</p>
+<h2 id="07坑-6：少一个-category-ejs-就少一个路由"><span>07</span>坑 6：少一个 category.ejs 就少一个路由</h2><p><strong>症状。</strong> 把真文章从桌面站搬进 Hexo 之后，文章带了 <code>categories: [设计]</code>，于是 <code>hexo-generator-category</code> 按规则生成了一个路由 <code>/categories/设计/</code>——但主题里只有 <code>tag.ejs</code>，没有 <code>category.ejs</code>。generate 在这一步报错，整个构建中断。</p>
+<p><strong>原因。</strong> 带了标签和栏目，Hexo 就会生成对应的列表页；标签页有 <code>layout/tag.ejs</code> 兜着，栏目页没有模板就渲染不出来。源站当然没有「栏目页」，它从来不需要。</p>
+<p><strong>修法。</strong> 补一个 <code>layout/category.ejs</code>，结构和 <code>tag.ejs</code> 几乎一样：同样的页面头、同一套 <code>post-card</code> 循环、同样一个「回到全部标签」的按钮。多出来的两个模板（<code>tag.ejs</code>、<code>category.ejs</code>）让主题的页面模板总数变成 8 个。</p>
+<h2 id="08坑-7：推送成功后的-404，和-404-页自己的报错"><span>08</span>坑 7：推送成功后的 404，和 404 页自己的报错</h2><p><strong>第一个 404：正常的。</strong> <code>deploy.sh</code> 首次运行，推送成功后连续轮询三次都是 404，第四次两个地址同时 200。GitHub Pages 在推完之后才开始后台构建，几十秒内 404 是常态。处理办法是<strong>有限次轮询</strong>（10 次 × 15 秒），并且把「推送已成功、线上未就绪」和「推送失败」在提示语里分开。</p>
+<p><strong>第二个 404：报错里的预期项。</strong> 线上验收时，<code>/no-such-page/</code> 这个路由的控制台有一条 <code>Failed to load resource: 404</code>。第一眼看像是页面有坏资源，其实是文档自己返回了 404 状态——任何故意触发的 404 路由都会有这条记录。判断方法：看它是不是等于文档本身的状态码，而不是页面里某个资源的请求。</p>
+<div class="note note--warn">
+  <b>注意</b>
+  <p>这两个 404 非常容易让人误判成「推错了」。前者用轮询解决，后者用「对照状态码」解决；它们和真正的站点故障（资源 200 但样式错、字体 404）是两回事。</p>
+</div>
+
+<h2 id="09还没做完的清单"><span>09</span>还没做完的清单</h2><p>上线只是开始。这一轮明确没做、或者留了尾巴的事：</p>
+<ul>
+<li><strong>占位邮箱 <code>hi@hollow.fm</code></strong> 还在页脚和 JSON-LD 里，等域名真买了再换；</li>
+<li><strong>评论、站内搜索、热力图</strong> 三项本轮不做，保持「无追踪、无第三方脚本」；</li>
+<li><strong>换域名</strong> 只需要改 <code>_config.yml</code> 的 <code>url</code>、<code>root</code> 和 <code>deploy.sh</code> 的 <code>SITE_URL</code>、<code>ROOT_PREFIX</code>，但还没做；</li>
+<li><strong>字体子集</strong> 每次新增文章后都要 <code>--fonts</code> 重跑，这是持续成本；</li>
+<li><strong>构建产物临时目录 <code>buildA/</code></strong> 是二次 generate 对比时留下的，验收完应删掉。</li>
+</ul>
+<h2 id="10迁移前后：数字对照与移动端"><span>10</span>迁移前后：数字对照与移动端</h2><p>最后把数字放在一起，作为这一季的收尾：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>桌面站（迁移前）</th>
+<th>新站（本系列发布后）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内容形态</td>
+<td>5 个手写 HTML + 手写 feed</td>
+<td>Hexo 生成：首页、归档、标签、标签页、栏目页、关于、文章、404、feed</td>
+</tr>
+<tr>
+<td>文章</td>
+<td>归档 43 条，其中 1 篇真文</td>
+<td>1 + 7 篇，全部为真</td>
+</tr>
+<tr>
+<td>标签</td>
+<td>16 个（假数据撑出来的）</td>
+<td>3 → 8 个（每篇 2–3 个）</td>
+</tr>
+<tr>
+<td>天广播</td>
+<td>1115 天（写死）</td>
+<td>1221 天（现算）</td>
+</tr>
+<tr>
+<td>字体</td>
+<td>5 个 woff2，约 317 KB</td>
+<td>5 个 woff2，375.3 KB（384,348 B，推出本系列后重跑：1145 字符）</td>
+</tr>
+<tr>
+<td>图片</td>
+<td>0 张</td>
+<td>7 张手写 SVG + 24 张 WebP 截图与样张</td>
+</tr>
+<tr>
+<td>构建</td>
+<td>无</td>
+<td><code>npx hexo generate</code>，产物确定性 diff &#x3D; 0</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>无</td>
+<td><code>./deploy.sh</code>，推送后轮询到线上 200</td>
+</tr>
+<tr>
+<td>第三方请求</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/launch-checklist-and-retro/new-home-mobile.webp" alt="FIG.2 · 新站首页（390 宽，写完本系列之后）：移动端导航收进菜单按钮，hero 四个数字变为 8 / 8 / 1221 / 0"></div><figcaption><b>FIG.2</b>新站首页（390 宽，写完本系列之后）：移动端导航收进菜单按钮，hero 四个数字变为 8 / 8 / 1221 / 0</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/launch-checklist-and-retro/desktop-home-mobile.webp" alt="FIG.3 · 迁移前的桌面站首页（390 宽）：同样的排版，数字还是 43 / 16 / 1115 / 0"></div><figcaption><b>FIG.3</b>迁移前的桌面站首页（390 宽）：同样的排版，数字还是 43 / 16 / 1115 / 0</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/launch-checklist-and-retro/new-post-mobile.webp" alt="FIG.4 · 新站文章页（390 宽）：目录收起，正文、提示框、代码窗按单列排版，没有横向滚动"></div><figcaption><b>FIG.4</b>新站文章页（390 宽）：目录收起，正文、提示框、代码窗按单列排版，没有横向滚动</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/launch-checklist-and-retro/new-about.webp" alt="FIG.5 · 新站关于页：身份卡、时间线、工具台与统计数字都换成了 Hexo 的事实"></div><figcaption><b>FIG.5</b>新站关于页：身份卡、时间线、工具台与统计数字都换成了 Hexo 的事实</figcaption></div>
+<p>这七篇文章本身就是这个站的第一批真内容。从 5 个写死的页面到一套能自己算数的模板，从 0 张图片到 31 张配图——站点从展示样式变成可以持续写下去的地方。</p>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/%E7%8B%AC%E7%AB%8B%E5%8D%9A%E5%AE%A2/">独立博客</a>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+              <a class="chip" href="/hollow-fm/tags/GitHub-Pages/">GitHub Pages</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/one-command-deploy-github-pages/"><span>上一篇</span><b>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/one-command-deploy-github-pages/"><span>下一篇</span><b>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · 独立博客 / Hexo / GitHub Pages</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/one-command-deploy-github-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DEP</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.007</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</h3>
+    <p>从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 p…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo CSS" href="/hollow-fm/2026/12/html-to-markdown-sticker-blocks/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--5"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">MDX</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.005</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>13 min</span></span>
+    <h3>把 HTML 正文搬进 Markdown：贴纸装饰块与代码高亮</h3>
+    <p>正文转成 Markdown，提示框、代码窗、blockquote 原样保留 HTML，再由三个 after_post…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 GitHub Pages" href="/hollow-fm/2026/12/subpath-deploy-traps/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--4"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">URL</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.004</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>11 min</span></span>
+    <h3>子路径部署的坑：/hollow-fm/ 下的资源、字体与链接</h3>
+    <p>GitHub Pages 项目页没有自己的根目录，站点挂在 /hollow-fm/ 下。一条 root 配置牵出 u…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">GitHub Pages</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>
