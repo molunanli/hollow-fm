@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署验证与复盘：一次带 --fonts 的发布全记录 · 空洞电台 HOLLOW FM</title>
+<meta name="description" content="重构完成后的第一次正式发布：deploy.sh --fonts 的每一步日志逐段读，字符集从 1148 涨到 1198、字体从 375.5 KB 到 388.5 KB；线上轮询第二次才转 200；21 条路由的线上复核；新栏目「重构实录」的 title 与 JSON-LD；最后是回滚方案和一份复盘清单。">
+<link rel="canonical" href="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-deploy-verify/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="空洞电台 HOLLOW FM">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="部署验证与复盘：一次带 --fonts 的发布全记录 · 空洞电台 HOLLOW FM">
+<meta property="og:description" content="重构完成后的第一次正式发布：deploy.sh --fonts 的每一步日志逐段读，字符集从 1148 涨到 1198、字体从 375.5 KB 到 388.5 KB；线上轮询第二次才转 200；21 条路由的线上复核；新栏目「重构实录」的 title 与 JSON-LD；最后是回滚方案和一份复盘清单。">
+<meta property="og:url" content="https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-deploy-verify/">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:section" content="重构实录">
+<meta property="article:tag" content="Hexo">
+<meta property="article:tag" content="GitHub Pages">
+<meta property="article:tag" content="部署">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="部署验证与复盘：一次带 --fonts 的发布全记录 · 空洞电台 HOLLOW FM">
+<meta name="twitter:description" content="重构完成后的第一次正式发布：deploy.sh --fonts 的每一步日志逐段读，字符集从 1148 涨到 1198、字体从 375.5 KB 到 388.5 KB；线上轮询第二次才转 200；21 条路由的线上复核；新栏目「重构实录」的 title 与 JSON-LD；最后是回滚方案和一份复盘清单。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"部署验证与复盘：一次带 --fonts 的发布全记录","url":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-deploy-verify/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-deploy-verify/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"重构实录","keywords":["Hexo","GitHub Pages","部署"],"description":"重构完成后的第一次正式发布：deploy.sh --fonts 的每一步日志逐段读，字符集从 1148 涨到 1198、字体从 375.5 KB 到 388.5 KB；线上轮询第二次才转 200；21 条路由的线上复核；新栏目「重构实录」的 title 与 JSON-LD；最后是回滚方案和一份复盘清单。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="theme-color" content="#0E0E12">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hollow-fm/assets/fonts.css">
+<link rel="stylesheet" href="/hollow-fm/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230E0E12'/><rect x='5' y='5' width='22' height='22' fill='%23D7F626'/></svg>">
+<link rel="alternate" type="application/rss+xml" title="空洞电台 HOLLOW FM" href="/hollow-fm/feed.xml">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<a class="skip" href="#main">跳到正文</a>
+
+
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+
+<!-- NAV -->
+<header class="nav">
+  <div class="nav__bar">
+    <a class="brand" href="/hollow-fm/" aria-label="空洞电台 首页">
+      <span class="brand__mark" aria-hidden="true">H</span>
+      <span class="brand__txt">
+        <span class="brand__cn">空洞电台</span>
+        <span class="brand__en">Hollow&nbsp;FM</span>
+      </span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/hollow-fm/">首页<sup>01</sup></a>
+      <a class="nav__link" href="/hollow-fm/archives/">归档<sup>02</sup></a>
+      <a class="nav__link" href="/hollow-fm/tags/">标签<sup>03</sup></a>
+      <a class="nav__link" href="/hollow-fm/about/">关于<sup>04</sup></a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
+
+    <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+  </div>
+  <div class="nav__mobile" id="navMobile">
+    <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
+    <a href="/hollow-fm/archives/"><span>归档</span><i>02 / 14 POSTS</i></a>
+    <a href="/hollow-fm/tags/"><span>标签</span><i>03 / 13 TAGS</i></a>
+    <a href="/hollow-fm/about/"><span>关于</span><i>04 / ABOUT</i></a>
+  </div>
+</header>
+
+
+<main id="main" class="main">
+
+  <!-- POST HERO -->
+  <section class="page-head post-hero">
+    <span class="page-head__bg" aria-hidden="true">NO.014</span>
+    <div class="wrap page-head__in post-hero__in">
+      <div>
+        <div class="post-hero__dec"><span>FILE-014</span><span class="sep" aria-hidden="true"></span><span>2026.12.17</span></div>
+        <h1>部署验证与复盘：一次带 --fonts 的<mark>发布全记录</mark></h1>
+        <p class="post-hero__lede">五道门禁一路绿灯，git 提交 a9d915b，第一次线上轮询最新文章 404，第二次两个地址同时 200。这一篇把那次发布的终端记录、字符集变化、线上逐路由复核和复盘清单完整留下来。</p>
+        <div class="post-meta">
+          <div><span>作者</span><b>罗吉森</b></div>
+          <div><span>栏目</span><b>重构实录 / <i>Hexo</i></b></div>
+          <div><span>读完需要</span><b>14 min</b></div>
+          <div><span>修订</span><b>v1 · 12.17</b></div>
+        </div>
+      </div>
+      <div class="post-hero__side">
+        <div class="signal__card signal__card--tilt" style="box-shadow:9px 9px 0 var(--graphite)">
+          <div class="signal__hd"><span class="rec" aria-hidden="true"></span>封面 / COVER<s>NO ART ASSETS</s></div>
+          <div class="signal__art" style="aspect-ratio:1/1">
+            <span class="art art--3"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">PUB</span><span class="art__scan"></span><span class="art__vig"></span><span class="art__badge">CSS ONLY</span></span>
+          </div>
+          <div class="signal__body" style="padding:12px 14px 14px">
+            <div class="mono tiny" style="color:var(--muted-paper);line-height:1.9">本页封面不是图片<br>由 6 层 CSS 渐变叠成</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hazard hazard-thin" aria-hidden="true"></div>
+  </section>
+
+  <!-- BODY -->
+  <div class="wrap">
+    <div class="post-layout">
+      <aside class="toc" aria-label="本文目录">
+        <h2>目录 / INDEX</h2>
+        <ol>
+          <li><a href="#01发布前检查单"><em>01</em>发布前检查单</a></li>
+          <li><a href="#02门禁链：六道关卡，一关不过就停"><em>02</em>门禁链：六道关卡，一关不过就停</a></li>
+          <li><a href="#03执行：一条命令与它的全部输出"><em>03</em>执行：一条命令与它的全部输出</a></li>
+          <li><a href="#04第一次-404-不是失败"><em>04</em>第一次 404 不是失败</a></li>
+          <li><a href="#05线上复核：21-条路由-资源"><em>05</em>线上复核：21 条路由 + 资源</a></li>
+          <li><a href="#06线上长什么样"><em>06</em>线上长什么样</a></li>
+          <li><a href="#07如果发坏了：回滚怎么做"><em>07</em>如果发坏了：回滚怎么做</a></li>
+          <li><a href="#08复盘：没动什么、改了什么、没做什么"><em>08</em>复盘：没动什么、改了什么、没做什么</a></li>
+          <li><a href="#09第二次发布：把本篇带上去"><em>09</em>第二次发布：把本篇带上去</a></li>
+        </ol>
+        <div class="toc__act">
+          <a class="btn btn--sm btn--ghost" href="#top">回到顶部</a>
+          <a class="btn btn--sm" href="/hollow-fm/archives/">看归档</a>
+        </div>
+      </aside>
+
+      <article class="article" id="top">
+        <div class="article__body">
+        <h2 id="01发布前检查单"><span>01</span>发布前检查单</h2><p>前五篇结束时，站点的状态是：工程结构对齐官方文档、产物在本地验收全绿、但线上还是重构前的 <code>dce19b6</code>。这次发布要带上去的东西有三类：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程改动</td>
+<td><code>_config.hollow.yml</code>、主题默认配置、<code>_config.yml</code> 重排、<code>scaffolds/</code>、<code>source/_data/</code>、<code>languages/zh-CN.yml</code>、4 个模板、<code>helpers.js</code>、<code>check-links.js</code>、<code>.nojekyll</code>、<code>package.json</code></td>
+</tr>
+<tr>
+<td>截图更新</td>
+<td>首页 1440 &#x2F; 关于页 1440 &#x2F; 移动端首页 390 三张重截的真实页面图</td>
+</tr>
+<tr>
+<td>新内容</td>
+<td>「重构实录」栏目与前 5 篇文章、6 张手写 SVG、11 张 WebP</td>
+</tr>
+</tbody></table></div>
+<p>发布前手工过一遍这几项：</p>
+<div class="code"><div class="code__hd"><b>TEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>端口 4000：空闲（没有 hexo server 在跑）
+db.json：不存在（deploy.sh 第 2 步会再删一次）
+npx hexo generate：无 ERROR，产物 100 个文件
+node tools/check-links.js：门 1 通过，门 2 906 条全部命中
+线上现状：https://molunanli.github.io/hollow-fm/ 旧路径仍 200（站点是活的）</code></pre></div>
+
+<h2 id="02门禁链：六道关卡，一关不过就停"><span>02</span>门禁链：六道关卡，一关不过就停</h2><div class="figure"><div class="figure__box"><img src="/hollow-fm/images/hexo-refactor-deploy-verify/fig-1.svg" alt="FIG.1 · deploy.sh --fonts 的六道门禁：查端口、清 db.json、generate、核验产物、推送、线上轮询；--fonts 在 generate 与核验之间插入一次字体子集重跑"></div><figcaption><b>FIG.1</b>deploy.sh --fonts 的六道门禁：查端口、清 db.json、generate、核验产物、推送、线上轮询；--fonts 在 generate 与核验之间插入一次字体子集重跑</figcaption></div>
+<p><code>deploy.sh</code> 第 5 篇已经拆开讲过，这里只提醒和这次发布有关的两处：</p>
+<ul>
+<li><strong><code>--fonts</code> 在 GATE 2 之后插队。</strong> 它按 <code>public/</code> 现有 HTML 重扫字符集、重生成 5 个 woff2，然后删 <code>db.json</code>、再 <code>generate</code> 一次（因为字体文件变了，产物里的字体哈希&#x2F;体积要重新落盘）。所以这次日志里会出现两遍 generate 的痕迹：一遍在字体子集之前，一遍在之后（日志只打印了第一遍的 <code>files generated</code>，第二遍以「字体子集已更新并重新生成」一行带过）。</li>
+<li><strong>GATE 3 的「最新文章」由文件修改时间决定。</strong> <code>ls -t source/_posts/*.md | head -1</code> 取 mtime 最新的 md 当最新文章——这次 5 篇里最后被编辑的是 <code>hexo-refactor-baseline.md</code>，所以核验的是 <code>hexo-refactor-baseline</code>，不是日期最晚的那一篇。规则要记住：<strong>核验靠 mtime，线上地址靠 front-matter 的 date</strong>，两者不一定指向同一篇。</li>
+</ul>
+<h2 id="03执行：一条命令与它的全部输出"><span>03</span>执行：一条命令与它的全部输出</h2><div class="code"><div class="code__hd"><b>BASH</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>bash deploy.sh --fonts <span class="string">&quot;post: 重构实录系列（前 5 篇）：Hexo 重构全过程&quot;</span></code></pre></div>
+
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-deploy-verify/deploy-log.webp" alt="FIG.2 · 第一次发布的真实终端输出（样张）：100 files generated、字符集 1198 个、字体合计 388.5 KB、已提交 a9d915b、第 1 次轮询最新文章 404、随后 200"></div><figcaption><b>FIG.2</b>第一次发布的真实终端输出（样张）：100 files generated、字符集 1198 个、字体合计 388.5 KB、已提交 a9d915b、第 1 次轮询最新文章 404、随后 200</figcaption></div>
+<p>上面这张图是按当时的终端输出排版的样张：颜色与排版是重绘的，文字与数字原样照抄，其中 git 的 52 行 <code>LF will be replaced by CRLF</code> 提示折叠成了一行。逐段读一遍：</p>
+<p><strong>① 端口与缓存。</strong> <code>✓ 端口空闲</code>、<code>✓ 已清理</code>——两条绿色是最便宜的两条保险。</p>
+<p><strong>② 生成。</strong> <code>✓ 100 files generated</code>。重构收尾时是 68 个文件，加了 5 篇文章、6 张 SVG、16 张 WebP、4 个新标签页、1 个新栏目页之后长到 100 个。</p>
+<p><strong>③ 字体子集。</strong> 这是本次日志里信息量最大的一段：</p>
+<div class="code"><div class="code__hd"><b>TEXT</b><span class="sep" aria-hidden="true"><i></i><i></i><i></i></span></div><pre><code>字符集：全部 1198 个（CJK 1075，拉丁/标点 123）
+noto-sans-sc-var.woff2        333.0 KB  (6.3s)  缺字 0
+anton-400.woff2                15.3 KB  (0.3s)  缺字 6 → ↗─│└├✓
+archivo-black-400.woff2        12.3 KB  (0.2s)  缺字 8 → ↗─│└├▶◆✓
+space-mono-400.woff2           13.9 KB  (0.2s)  缺字 7 → ─│└├▶◆✓
+space-mono-700.woff2           14.0 KB  (0.2s)  缺字 7 → ─│└├▶◆✓
+合计 388.5 KB</code></pre></div>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>重构前（8 篇）</th>
+<th>这次（13 篇）</th>
+<th>差</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字符集</td>
+<td>1148 个</td>
+<td>1198 个</td>
+<td>+50</td>
+</tr>
+<tr>
+<td>noto-sans-sc-var.woff2</td>
+<td>327,720 B</td>
+<td>340,976 B</td>
+<td>+13,256 B</td>
+</tr>
+<tr>
+<td>anton &#x2F; archivo &#x2F; mono 400 &#x2F; mono 700</td>
+<td>56,804 B</td>
+<td>56,832 B</td>
+<td>+28 B</td>
+</tr>
+<tr>
+<td>五个 woff2 合计</td>
+<td>384,524 B（375.5 KB）</td>
+<td>397,808 B（388.5 KB）</td>
+<td>+13,284 B</td>
+</tr>
+</tbody></table></div>
+<p>五篇文章三万字，只让字符集多了 <strong>50 个新汉字</strong>——常用字基本都在旧集合里了。代价就是约 13 KB 的字体增量，仍然只占源字体 18.2 MB 的 2% 左右。</p>
+<p>那几行「缺字」要不要慌？不用。箭头、制表符这些符号本来就不在拉丁字体的 cmap 里，它们由 <code>noto-sans-sc-var.woff2</code>（缺字 0）负责渲染；拉丁子集只保留拉丁字符，报缺字是设计如此。真正要慌的是 noto 那一行出现缺字——说明页面里冒出了字体里没有的字，会掉到系统字体。</p>
+<div class="note note--warn">
+  <b>字体字节数不是每次重跑都一样</b>
+  <p>同一份 <code>public/</code> 连续重跑三次子集脚本：字符集都是 1214 个、缺字数都是 0，五个 woff2 的合计字节却是 400,776 / 400,784 / 401,008 B。子集内部字形顺序受 Python 哈希随机化影响，压缩后的字节会浮几百字节。所以判定「字体更新成功」要看字符集与缺字数，别拿字节做哈希比对；同一次发布里线上与本地是一字节不差的，因为传上去的就是同一份产物。</p>
+</div>
+
+<p><strong>④ 核验产物。</strong> <code>✓ 首页包含最新文章 hexo-refactor-baseline</code>，然后 <code>ok: 门 1 前缀 /hollow-fm/ 全部通过 · 门 2 可达 906 条站内链接全部命中 public/ 文件</code>。可达数从 R4 时的 620 涨到 906，多出来的是 5 篇新文章正文里的图、标签、上下篇与栏目链接。</p>
+<p><strong>⑤ 推送。</strong> <code>✓ 已提交 a9d915b</code>，<code>dce19b6..a9d915b  gh-pages -&gt; gh-pages</code>，<code>✓ 已推送 &#39;gh-pages&#39;</code>。commit 与 push 是脚本里的两行独立命令，这点第 2 季那篇讲过，这里不再重复。</p>
+<p><strong>⑥ 线上轮询。</strong> 第一次：<code>首页 200 ｜ 最新文章 404</code>。第二次：两个地址同时 200，脚本以 0 退出。</p>
+<h2 id="04第一次-404-不是失败"><span>04</span>第一次 404 不是失败</h2><p>轮询第一次报 404 的只有<strong>刚发的新文章</strong>，首页是 200。这是 GitHub Pages 的构建延迟：推送成功之后它要在后台把 <code>gh-pages</code> 分支重新构建成站点，通常几十秒，新路径先可用慢一点。这次只等了一轮（15 秒）就好了，重构前那次等了 3 轮。</p>
+<p>要记住的是脚本的处理方式：<strong>先确认推送成功，再轮询；超时不算发布失败</strong>（会提示「推送本身已成功，稍后再 curl 复核」）。看到 404 就重推一遍，只会把已经成功的提交再覆盖一次。</p>
+<h2 id="05线上复核：21-条路由-资源"><span>05</span>线上复核：21 条路由 + 资源</h2><p>轮询 200 只说明首页和新文章能打开。构建之后把线上逐条核了一遍：</p>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-deploy-verify/online-verify.webp" alt="FIG.3 · 第一次推送后的线上逐路由复核（样张）：16 个 HTML 路由 + feed + 2 个字体 + 样式 + 脚本共 21 行；除 404 页按预期返回 404 外全部 200"></div><figcaption><b>FIG.3</b>第一次推送后的线上逐路由复核（样张）：16 个 HTML 路由 + feed + 2 个字体 + 样式 + 脚本共 21 行；除 404 页按预期返回 404 外全部 200</figcaption></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>组</th>
+<th>条数</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTML 路由（首页、归档、标签索引、栏目 ×2、关于、旧文章 ×2、新文章 ×5、标签 ×2、404）</td>
+<td>16</td>
+<td>15 条 200；<code>/no-such-page/</code> 返回 404（预期）</td>
+</tr>
+<tr>
+<td>资源（<code>feed.xml</code>、2 个字体、<code>style.css</code>、<code>main.js</code>）</td>
+<td>5</td>
+<td>全部 200</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>21</strong></td>
+<td>除 404 页外全部 200</td>
+</tr>
+</tbody></table></div>
+<p>几个单独记下来的结果：</p>
+<ul>
+<li>新栏目 <code>/categories/重构实录/</code>：200，<code>&lt;title&gt;栏目：重构实录 · 空洞电台 HOLLOW FM&lt;/title&gt;</code>。</li>
+<li>5 篇新文章：全部 200，<code>&lt;title&gt;</code> 都是「文章标题 · 空洞电台 HOLLOW FM」，canonical 指向各自的 <code>/hollow-fm/2026/12/&lt;slug&gt;/index.html</code>。</li>
+<li><code>feed.xml</code>：200，<code>application/xml</code>。</li>
+<li>字体：<code>noto-sans-sc-var.woff2</code> 线上 340,976 B，与本地生成产物<strong>一字节不差</strong>；<code>anton-400.woff2</code> 线上 15,636 B，同样一致。</li>
+</ul>
+<p>「404 路由返回 404」也算通过——那一行的目的是确认 404 页活着，而不是确认它不存在。</p>
+<p>顺带核了标题里最容易错的新栏目。栏目页的 <code>&lt;title&gt;</code> 走 <code>head.ejs</code> 的 <code>is_category()</code> 分支，模板是 <code>__(&#39;meta.category_title&#39;, catName, siteTitle)</code>，渲染为「栏目：重构实录 · 空洞电台 HOLLOW FM」；canonical 指向 <code>/hollow-fm/categories/重构实录/index.html</code>；首页与新文章页都带 <code>application/ld+json</code> 的结构化数据。这几条在第 4 篇改 <code>head.ejs</code> 时是重点检查过的，线上结果和本地一致。</p>
+<h2 id="06线上长什么样"><span>06</span>线上长什么样</h2><div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-deploy-verify/online-home.webp" alt="FIG.4 · 线上首页（1440 宽）：数据条变成 13 篇 / 12 标签 / 1221 天，头条卡片是这次新发的第 5 篇"></div><figcaption><b>FIG.4</b>线上首页（1440 宽）：数据条变成 13 篇 / 12 标签 / 1221 天，头条卡片是这次新发的第 5 篇</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-deploy-verify/online-post.webp" alt="FIG.5 · 线上新文章《重构之前先冻结基线》（1440 宽）：栏目为「重构实录」，封面是 CSS 叠加的第 2 号图层，目录 7 条、首屏元信息与本地一致"></div><figcaption><b>FIG.5</b>线上新文章《重构之前先冻结基线》（1440 宽）：栏目为「重构实录」，封面是 CSS 叠加的第 2 号图层，目录 7 条、首屏元信息与本地一致</figcaption></div>
+<div class="figure"><div class="figure__shot"><img src="/hollow-fm/images/hexo-refactor-deploy-verify/online-category.webp" alt="FIG.6 · 线上新栏目「重构实录」（1440 宽）：第一次发布后是 5 篇，编号 NO.009–NO.013；写完本篇再发一次后会变成 6 篇"></div><figcaption><b>FIG.6</b>线上新栏目「重构实录」（1440 宽）：第一次发布后是 5 篇，编号 NO.009–NO.013；写完本篇再发一次后会变成 6 篇</figcaption></div>
+<h2 id="07如果发坏了：回滚怎么做"><span>07</span>如果发坏了：回滚怎么做</h2><p>两套回滚，分别对应产物和源文件：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>层面</th>
+<th>做法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>线上产物</td>
+<td>在 <code>.deploy_git</code> 里 <code>git push -f origin &lt;上一个提交&gt;:gh-pages</code></td>
+<td>远端指针退回上一版。这次是 <code>dce19b6</code>——每次快照提交都在历史里，上一版随时可回去</td>
+</tr>
+<tr>
+<td>本地工程</td>
+<td>用 <code>_build/hollow-refactor-before/project/</code> 的 R0 快照覆盖</td>
+<td>这就是第 1 篇冻工程快照的原因：重构改坏了，源文件能整包回到动手前，而不是凭记忆回退</td>
+</tr>
+</tbody></table></div>
+<p>两套都不依赖「记得上次改了哪一行」。本次发布没有触发回滚。</p>
+<h2 id="08复盘：没动什么、改了什么、没做什么"><span>08</span>复盘：没动什么、改了什么、没做什么</h2><p><strong>没动什么</strong>（这是这次重构最重要的部分）：</p>
+<ul>
+<li>视觉：R1–R3 每一步的产物与基线逐字节一致；测试期唯一的新增文件是 <code>.nojekyll</code>。</li>
+<li>地址：8 篇旧文章的永久链接、栏目&#x2F;标签路径、图片与字体 URL 一个没变。</li>
+<li>字体族与授权：还是四族五文件，许可文本一份没少。</li>
+<li>8 篇旧文章的内容：一个字没改；旧的 7 张 SVG 与 24 张 WebP 原样不动。</li>
+</ul>
+<p><strong>改了什么</strong>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>改动</th>
+<th>篇目</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>配置</td>
+<td><code>_config.hollow.yml</code>（站点根）；主题 <code>_config.yml</code> 降为默认值；<code>_config.yml</code> 分组重排 + <code>syntax_highlighter</code> + <code>include: .nojekyll</code></td>
+<td>第 2 篇</td>
+</tr>
+<tr>
+<td>脚手架</td>
+<td><code>scaffolds/post.md</code>、<code>page.md</code>、<code>draft.md</code></td>
+<td>第 2 篇</td>
+</tr>
+<tr>
+<td>数据</td>
+<td><code>source/_data/station.yml</code>、<code>about.yml</code>；<code>index.ejs</code>、<code>about.ejs</code> 改读 <code>site.data</code></td>
+<td>第 3 篇</td>
+</tr>
+<tr>
+<td>文案</td>
+<td><code>themes/hollow/languages/zh-CN.yml</code>（50 键）；nav &#x2F; foot &#x2F; post &#x2F; head 改用 <code>__()</code></td>
+<td>第 4 篇</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>删 5 个无引用 helper；<code>package.json</code> 删 2 个未用依赖、补 6 条脚本</td>
+<td>第 2、4 篇</td>
+</tr>
+<tr>
+<td>校验</td>
+<td><code>tools/check-links.js</code> 升级为两道门；新增 <code>tools/compare-baseline.js</code></td>
+<td>第 1、5 篇</td>
+</tr>
+</tbody></table></div>
+<p><strong>没做什么</strong>（明确留下来的边界）：</p>
+<ul>
+<li>没开 <code>post_asset_folder</code>——那会改所有图片 URL。</li>
+<li>没做真正的多语言：<code>zh-CN.yml</code> 只是让加第二种语言变容易，目前只有一种。</li>
+<li>没有引入 CI 或 GitHub Actions：发布还是本地一条 <code>deploy.sh</code>（或 <code>npm run deploy</code>）。</li>
+<li>没换主题、没改配色、没动字体子集策略。</li>
+</ul>
+<p><strong>三条留给下一次的经验：</strong></p>
+<ol>
+<li><strong>验收要看产物，不看日志。</strong> 缺数据文件时 <code>hexo generate</code> 退出码是 0、日志只有一行 ERROR、关于页 0 字节——只盯退出码就会被骗。</li>
+<li><strong>重构期一定要能证明「没变」。</strong> 逐字节基线比截图对比和肉眼可靠得多，也比它便宜：一个脚本、几秒跑完。</li>
+<li><strong>写进文档的每个数字，都要能在产物里复现。</strong> 这次把字数、字节数、链接数、路由数全部从实际产物里数出来，改一个字就重数一遍，而不是凭印象写个约数。</li>
+</ol>
+<h2 id="09第二次发布：把本篇带上去"><span>09</span>第二次发布：把本篇带上去</h2><p>这一篇是在 <code>a9d915b</code> 之后写的。写完它再发一次，日志里的数字会又一次更新：</p>
+<ul>
+<li>待发布的文章从 5 篇变成 6 篇，<code>files generated</code> 从 100 变成 107（多出本篇的 HTML、5 张 WebP，以及新标签「部署」的标签页）；</li>
+<li><code>--fonts</code> 扫到的字符集从 1198 涨到 1214（多出来的主要是本篇用到的 ①–⑥ 这类带圈数字），五个 woff2 从 397,808 B 变成约 401 KB（391 KB 出头——因为有上面说的几百字节浮动，就不写死到个位了）；</li>
+<li>线上 <code>/categories/重构实录/</code> 从 5 篇变成 6 篇，<code>/2026/12/hexo-refactor-deploy-verify/</code> 上线。</li>
+</ul>
+<p>「重构实录」系列到这里收尾，共 6 篇：冻结基线 → 配置与目录 → 内容与数据 → 主题与语言包 → 链接资源与本地预览 → 部署与复盘。六篇的入口都在栏目页 <code>/categories/重构实录/</code>。</p>
+<blockquote>
+<p>本系列共 6 篇，这是第 6 篇（完）。</p>
+</blockquote>
+
+        <hr class="sep" aria-hidden="true">
+        </div>
+
+        <div class="post-foot">
+          <div class="row between" style="flex-wrap:wrap;gap:14px">
+            <div class="wrap-flex" style="align-items:center">
+              <span class="mono tiny" style="color:var(--muted-2);letter-spacing:.2em">标签</span>
+
+              <a class="chip" href="/hollow-fm/tags/Hexo/">Hexo</a>
+
+              <a class="chip" href="/hollow-fm/tags/GitHub-Pages/">GitHub Pages</a>
+
+              <a class="chip" href="/hollow-fm/tags/%E9%83%A8%E7%BD%B2/">部署</a>
+
+            </div>
+            <div class="wrap-flex">
+              <button class="chip chip--solid chip--plain chip--action" id="copyPost" type="button">复制全文</button>
+              <a class="chip chip--solid chip--plain" href="/hollow-fm/feed.xml">RSS</a>
+            </div>
+          </div>
+
+
+          <div class="panel" style="margin-top:24px;box-shadow:var(--shadow-hard)">
+            <div class="panel__head"><span class="panel__title">修订记录 / CHANGELOG</span><span class="panel__note">1 次修订</span></div>
+            <div class="panel__body small">
+
+              <div class="row" style="gap:12px;align-items:flex-start">
+                <b class="mono t-flare" style="font-size:10px;flex:0 0 auto;padding-top:3px">12.17</b>
+                <span style="color:var(--muted)">v1 —— 首次发布。</span>
+              </div>
+
+            </div>
+          </div>
+
+
+          <div class="pager">
+
+            <a class="prev" href="/hollow-fm/2026/12/hexo-refactor-links-assets-preview/"><span>上一篇</span><b>链接与资源处理 + 本地预览：从 url_for 到 hexo server</b></a>
+
+
+            <a class="next" href="/hollow-fm/2026/12/hexo-refactor-links-assets-preview/"><span>下一篇</span><b>链接与资源处理 + 本地预览：从 url_for 到 hexo server</b></a>
+
+          </div>
+
+
+          <div class="sec-head" style="margin:clamp(38px,5vw,58px) 0 20px" data-reveal>
+            <div class="sec-head__no"><b>+</b><span class="sep" aria-hidden="true"></span><span class="rail__lbl">SAME TAG · Hexo / GitHub Pages</span></div>
+            <h2 style="font-size:clamp(22px,3vw,32px)">继续<span>收听</span></h2>
+          </div>
+          <div class="grid grid--3">
+
+            
+<a class="post-card" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/hexo-refactor-links-assets-preview/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--6"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">LNK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.013</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>重构实录</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>链接与资源处理 + 本地预览：从 url_for 到 hexo server</h3>
+    <p>图片留在全局资源文件夹而不是 post_asset_folder，旧链接一个都不搬；check-links.js 升…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d1" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/launch-checklist-and-retro/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--2"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">CHK</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.008</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>14 min</span></span>
+    <h3>上线检查清单与复盘：这次迁移踩过的 7 个坑</h3>
+    <p>七道门禁、七个真踩过的坑、一张迁移前后的数字对照表。系列收尾：把空洞电台从 5 个手写 HTML 搬到 Hexo +…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+            
+<a class="post-card d2" data-tags="独立博客 Hexo GitHub Pages" href="/hollow-fm/2026/12/one-command-deploy-github-pages/" data-reveal>
+  <span class="post-card__art">
+    <span class="art art--1"><span class="art__base"></span><span class="art__shape"></span><span class="art__dots"></span><span class="art__lines"></span><span class="art__glyph" aria-hidden="true">DEP</span><span class="art__scan"></span><span class="art__vig"></span></span>
+    <span class="post-card__idx">NO.007</span>
+  </span>
+  <span class="post-card__body">
+    <span class="post-card__meta"><span>2026.12.17</span><span class="sep" aria-hidden="true"></span><em>造站日志</em><span class="sep" aria-hidden="true"></span><span>12 min</span></span>
+    <h3>一条命令发上线：deploy.sh 与 GitHub Pages 核验闭环</h3>
+    <p>从查端口到线上轮询 200，deploy.sh 的六个步骤、两把 deploy key 的分工、commit 与 p…</p>
+    <span class="post-card__ft"><span class="chip">独立博客</span><span class="chip">Hexo</span><span class="read">READ →</span></span>
+  </span>
+</a>
+
+
+          </div>
+
+        </div>
+
+      </article>
+    </div>
+  </div>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot__top" aria-hidden="true"><span class="foot__word">END</span></div>
+  <div class="wrap">
+
+    <div class="foot__bar mono">
+      <span>© <span data-year>2026</span> HOLLOW FM · 空洞电台</span>
+      <span>Hexo 驱动 · 无追踪</span>
+      <s><a href="/hollow-fm/" style="color:inherit">← 回到首页</a></s>
+    </div>
+  </div>
+</footer>
+
+
+<script src="/hollow-fm/assets/main.js"></script>
+</body>
+</html>
