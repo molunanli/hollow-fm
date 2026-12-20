@@ -16,6 +16,7 @@
 <meta name="twitter:title" content="关于 · 空洞电台 HOLLOW FM">
 <meta name="twitter:description" content="空洞电台是谁开的：一个前端工程师的身份卡、技能读数、三年履历，和这个博客为什么要存在。">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"关于 · 空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/about/index.html","description":"空洞电台是谁开的：一个前端工程师的身份卡、技能读数、三年履历，和这个博客为什么要存在。","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0E0E12">
 <script>
   (function () {
@@ -24,6 +25,17 @@
     try {
       if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
     } catch (e) {}
+    /* 主题在首次绘制前定好：已保存的偏好 → 其次是系统偏好 → 最后回落到深色 */
+    var t = null;
+    try { t = localStorage.getItem('hollowfm-theme'); } catch (e2) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    if (t === 'light') {
+      d.setAttribute('data-theme', 'light');
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', '#EDE8D8');
+    }
   })();
 </script>
 <link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,6 +72,10 @@
     <a class="btn btn--sm nav__cta" href="/hollow-fm/2026/12/hexo-refactor-deploy-verify/">读头条 <i>↗</i></a>
 
     <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+    <button class="nav__theme" id="themeToggle" type="button" aria-label="切换到明亮模式" title="切换到明亮模式" data-label-to-light="切换到明亮模式" data-label-to-dark="切换到深色模式">
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.2 14.7A8.5 8.5 0 0 1 9.3 3.8 8.5 8.5 0 1 0 20.2 14.7Z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
+    </button>
   </div>
   <div class="nav__mobile" id="navMobile">
     <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
@@ -106,7 +122,7 @@
       <div class="page-head__sub">
         <p>一个人、一台旧笔记本、一条从 2023 年夏天开始没停过的频率。下面是这个电台的全部底细。</p>
         <div class="page-head__meta">
-          <div><b>1222</b><span>天</span></div>
+          <div><b>1224</b><span>天</span></div>
           <div><b>14</b><span>篇</span></div>
           <div><b>0</b><span>广告</span></div>
         </div>
@@ -243,7 +259,7 @@
             <div><b>14</b><span>已发布日志</span></div>
             <div><b>13</b><span>独立标签</span></div>
             <div><b>13.0</b><span>平均阅读分钟</span></div>
-            <div><b>1222</b><span>天广播</span></div>
+            <div><b>1224</b><span>天广播</span></div>
           </div>
           <div class="panel" data-reveal="right" style="box-shadow:var(--shadow-hard)">
             <div class="panel__head"><span class="panel__title">工具台 / BENCH</span></div>
@@ -312,17 +328,17 @@
             <div class="panel__head"><span class="panel__title">最近 / LATELY</span><span class="panel__note">12.17 更新</span></div>
             <div class="panel__body small" style="line-height:1.95">
               <div style="margin-bottom:14px">
-                <span class="mono tiny" style="color:var(--flare);letter-spacing:.2em">在读</span>
+                <span class="mono tiny tone-flare" style="letter-spacing:.2em">在读</span>
                 <div class="t-paper" style="font-weight:700;margin-top:3px">《游戏感》· Steve Swink</div>
                 <div class="t-mute">第三次读。这次只看关于「命中停顿」的章节。</div>
               </div>
               <div style="margin-bottom:14px">
-                <span class="mono tiny" style="color:var(--holo);letter-spacing:.2em">在玩</span>
+                <span class="mono tiny tone-holo" style="letter-spacing:.2em">在玩</span>
                 <div class="t-paper" style="font-weight:700;margin-top:3px">一款还没发售的动作游戏 Demo</div>
                 <div class="t-mute">为了搞清它的取消窗口，逐帧录了 40 段。</div>
               </div>
               <div>
-                <span class="mono tiny" style="color:var(--acid);letter-spacing:.2em">在写</span>
+                <span class="mono tiny tone-acid" style="letter-spacing:.2em">在写</span>
                 <div class="t-paper" style="font-weight:700;margin-top:3px">《空洞电台建站记》系列</div>
                 <div class="t-mute">从手写静态站搬到 Hexo 的全过程，连载中。</div>
               </div>

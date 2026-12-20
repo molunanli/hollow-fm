@@ -29,6 +29,52 @@
     }
   }
 
+  /* ---------- 主题切换（明亮 / 深色）----------
+     head 里的内联脚本已在首次绘制前设好 data-theme；这里接管按钮、持久化与系统偏好变化 */
+  var themeKey = 'hollowfm-theme';
+  var themeBtn = $('#themeToggle');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var mqLight = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var readStoredTheme = function () {
+    try {
+      var v = localStorage.getItem(themeKey);
+      return (v === 'light' || v === 'dark') ? v : null;
+    } catch (e) { return null; }
+  };
+  var isLightTheme = function () {
+    return document.documentElement.getAttribute('data-theme') === 'light';
+  };
+  var applyTheme = function (mode, persist) {
+    var light = mode === 'light';
+    if (light) document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    if (persist) {
+      try { localStorage.setItem(themeKey, light ? 'light' : 'dark'); } catch (e) {}
+    }
+    if (themeMeta) themeMeta.setAttribute('content', light ? '#EDE8D8' : '#0E0E12');
+    if (themeBtn) {
+      var next = light ? themeBtn.getAttribute('data-label-to-dark') : themeBtn.getAttribute('data-label-to-light');
+      if (next) {
+        themeBtn.setAttribute('aria-label', next);
+        themeBtn.setAttribute('title', next);
+      }
+    }
+  };
+  applyTheme(isLightTheme() ? 'light' : 'dark', false);
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      applyTheme(isLightTheme() ? 'dark' : 'light', true);
+    });
+  }
+  if (mqLight) {
+    var onSystemTheme = function (ev) {
+      if (readStoredTheme()) return; /* 用户手动选过就以手动为准 */
+      applyTheme(ev.matches ? 'light' : 'dark', false);
+    };
+    if (mqLight.addEventListener) mqLight.addEventListener('change', onSystemTheme);
+    else if (mqLight.addListener) mqLight.addListener(onSystemTheme);
+  }
+
   /* ---------- 移动端导航 ---------- */
   var navBtn = $('#navToggle'), navMob = $('#navMobile');
   if (navBtn && navMob) {

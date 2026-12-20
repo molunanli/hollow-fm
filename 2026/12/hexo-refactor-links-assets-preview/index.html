@@ -22,6 +22,7 @@
 <meta name="twitter:title" content="链接与资源处理 + 本地预览：从 url_for 到 hexo server · 空洞电台 HOLLOW FM">
 <meta name="twitter:description" content="图片留在全局资源文件夹而不是 post_asset_folder，旧链接一个都不搬；check-links.js 升级成「前缀 + 可达」两道门；验证 hexo clean 与二次生成的确定性；再用 hexo server 和 15 个路由的 CDP 复核，把本地预览变成可复现的验收。">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"链接与资源处理 + 本地预览：从 url_for 到 hexo server","url":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-links-assets-preview/","mainEntityOfPage":{"@type":"WebPage","@id":"https://molunanli.github.io/hollow-fm/2026/12/hexo-refactor-links-assets-preview/"},"datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"zh-CN","articleSection":"重构实录","keywords":["独立博客","Hexo","GitHub Pages"],"description":"图片留在全局资源文件夹而不是 post_asset_folder，旧链接一个都不搬；check-links.js 升级成「前缀 + 可达」两道门；验证 hexo clean 与二次生成的确定性；再用 hexo server 和 15 个路由的 CDP 复核，把本地预览变成可复现的验收。","author":{"@type":"Person","name":"罗吉森"},"publisher":{"@type":"Organization","name":"空洞电台 HOLLOW FM","url":"https://molunanli.github.io/hollow-fm/"}}</script>
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0E0E12">
 <script>
   (function () {
@@ -30,6 +31,17 @@
     try {
       if (sessionStorage.getItem('hollowfm_booted') === '1') d.classList.add('boot-skip');
     } catch (e) {}
+    /* 主题在首次绘制前定好：已保存的偏好 → 其次是系统偏好 → 最后回落到深色 */
+    var t = null;
+    try { t = localStorage.getItem('hollowfm-theme'); } catch (e2) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    if (t === 'light') {
+      d.setAttribute('data-theme', 'light');
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', '#EDE8D8');
+    }
   })();
 </script>
 <link rel="preload" href="/hollow-fm/assets/fonts/noto-sans-sc-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -68,6 +80,10 @@
     <a class="btn btn--sm nav__cta" href="/hollow-fm/">回首页 <i>←</i></a>
 
     <button class="nav__btn" id="navToggle" aria-expanded="false" aria-controls="navMobile" aria-label="打开菜单"><span></span></button>
+    <button class="nav__theme" id="themeToggle" type="button" aria-label="切换到明亮模式" title="切换到明亮模式" data-label-to-light="切换到明亮模式" data-label-to-dark="切换到深色模式">
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.2 14.7A8.5 8.5 0 0 1 9.3 3.8 8.5 8.5 0 1 0 20.2 14.7Z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
+    </button>
   </div>
   <div class="nav__mobile" id="navMobile">
     <a href="/hollow-fm/"><span>首页</span><i>01 / NEWEST</i></a>
